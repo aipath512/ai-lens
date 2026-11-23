@@ -21,6 +21,8 @@ export async function onRequestPost(context) {
   const intent = String(body.client_intent || '').trim();
   const targetName = String(body.target_name || '').trim();
   const targetUrl = String(body.target_url || '').trim();
+  // blind=true: the AI sees ONLY the customer's question; the target is matched afterwards (v1.1, 2026-11-23)
+  const blind = body.blind === true;
   if (!intent) return Response.json({ error: 'client_intent is required — describe what the ideal customer is looking for.' }, { status: 400 });
   if (!targetName) return Response.json({ error: 'target_name is required — how the AI should recognise your company.' }, { status: 400 });
 
@@ -28,12 +30,12 @@ export async function onRequestPost(context) {
     async start(controller) {
       const send = (o) => controller.enqueue(enc.encode(JSON.stringify(o) + '\n'));
       try {
-        send({ type: 'session', client_intent: intent, target_name: targetName, target_url: targetUrl });
+        send({ type: 'session', client_intent: intent, target_name: targetName, target_url: targetUrl, mode: blind ? 'BLIND' : 'NAMED' });
 
         const providerResults = {};
         for (const name of PROVIDERS) {
           send({ type: 'market_provider_start', provider: name });
-          providerResults[name] = await walkMarket(context.env, name, intent, targetName, targetUrl, (evt) => send(evt));
+          providerResults[name] = await walkMarket(context.env, name, intent, targetName, targetUrl, (evt) => send(evt), blind);
           send({ type: 'market_provider_done', provider: name });
         }
 
@@ -87,6 +89,28 @@ Return STRICT JSON only, no prose before or after:
  "target_note": "one honest sentence on why it would or would not naturally come up for this need"}`;
 }
 
+function blindPrompt(intent) {
+  return `A potential customer asks you, in their own words: "${intent}"
+
+Answer as you normally would for this person, using current web search. If you would recommend specific companies or services, list them in the order you would naturally mention them. Do not add any company only to fill the list.
+
+Return STRICT JSON only, no prose before or after:
+{"candidates":[{"name":"...","url":"official website if known, else empty","why":"one short reason, max 15 words"}, ... up to 8 ...]}`;
+}
+
+function matchTarget(candidates, targetName, targetUrl) {
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  let host = '';
+  try { host = targetUrl ? new URL(/^https?:/i.test(targetUrl) ? targetUrl : 'https://' + targetUrl).hostname.replace(/^www\./, '') : ''; } catch {}
+  const hostKey = host.split('.')[0];
+  const nameKey = norm(targetName).split(' ').filter(w => w.length > 2 && !['srl','sa','the','and','accounting','contabilitate','consulting','group','romania'].includes(w))[0] || norm(targetName);
+  for (let i = 0; i < candidates.length; i++) {
+    const n = norm(candidates[i].name), u = String(candidates[i].url || '').toLowerCase();
+    if ((host && u.includes(host)) || (hostKey && hostKey.length > 3 && n.replace(/ /g, '').includes(hostKey)) || (nameKey && n.split(' ').includes(nameKey))) return i + 1;
+  }
+  return null;
+}
+
 function comparisonPrompt(intent, targetName, altNames) {
   return `For this customer need: "${intent}"
 Compare "${targetName}" directly against ${altNames.join(' and ')} — the other options you just named.
@@ -96,17 +120,30 @@ Return STRICT JSON only:
 }
 
 function parseJson(raw) {
-  const m = String(raw || '').match(/\{[\s\S]*\}/);
-  if (!m) return null;
-  try { return JSON.parse(m[0]); } catch { return null; }
+  const s = String(raw || '');
+  const tries = [];
+  for (const f of s.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)) tries.push(f[1]);
+  const m = s.match(/\{[\s\S]*\}/); if (m) tries.push(m[0]);
+  // balanced-brace scan: every top-level {...} block, last one first (answers after tool use end with the JSON)
+  const blocks = []; let depth = 0, start = -1, inStr = false, esc = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; continue; }
+    if (c === '"') { if (depth > 0) inStr = true; continue; }
+    if (c === '{') { if (depth === 0) start = i; depth++; }
+    else if (c === '}' && depth > 0) { depth--; if (depth === 0 && start >= 0) blocks.push(s.slice(start, i + 1)); }
+  }
+  tries.push(...blocks.reverse());
+  for (const t of tries) { try { const j = JSON.parse(t.trim()); if (j && typeof j === 'object') return j; } catch {} }
+  return null;
 }
 
-async function walkMarket(env, name, intent, targetName, targetUrl, send) {
+async function walkMarket(env, name, intent, targetName, targetUrl, send, blind = false) {
   const caller = { ChatGPT: callOpenAI, Claude: callClaude, Gemini: callGemini, Perplexity: callPerplexity }[name];
   let result = { provider: name, status: 'OK', candidates: [], target_present: false, target_position: null, target_note: null, comparison: null };
 
   try {
-    const raw = await withTimeout(() => caller(env, candidatesPrompt(intent, targetName, targetUrl), true), `${name} candidates`);
+    const raw = await withTimeout(() => caller(env, blind ? blindPrompt(intent) : candidatesPrompt(intent, targetName, targetUrl), true), `${name} candidates`);
     const parsed = parseJson(raw);
     if (!parsed) { result.status = 'PARSE_FAILED'; }
     else {
@@ -114,6 +151,10 @@ async function walkMarket(env, name, intent, targetName, targetUrl, send) {
       result.target_present = Boolean(parsed.target_present);
       result.target_position = (typeof parsed.target_position === 'number') ? parsed.target_position : null;
       result.target_note = typeof parsed.target_note === 'string' ? parsed.target_note : null;
+      if (blind) {
+        const pos = matchTarget(result.candidates, targetName, targetUrl);
+        result.target_present = pos !== null; result.target_position = pos; result.target_note = null; result.mode = 'BLIND';
+      }
     }
   } catch (e) {
     result.status = 'NOT_MEASURED';
