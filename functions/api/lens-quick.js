@@ -1,5 +1,6 @@
 /**
  * AI LENS™ — verificare rapidă pentru auditul gratuit aiventure.ro/audit/ · /api/lens-quick
+ * v1.1 · 2026-11-30 — o reîncercare la supraîncărcare temporară a unui motor (ex. Gemini „high demand”).
  * v1.0 · 2026-11-30
  *
  * POST { url }  →  flux NDJSON, câte o linie pe eveniment:
@@ -102,7 +103,14 @@ export async function onRequestPost({ request, env }) {
           const mod = motor === 'Perplexity' ? 'cu căutare pe web' : 'din cunoștințele modelului';
           let ev;
           try {
-            const r = await cuTimeout(() => caller(env, prompt(motor, domeniu, pagina)), motor);
+            let r;
+            try { r = await cuTimeout(() => caller(env, prompt(motor, domeniu, pagina)), motor); }
+            catch (e1) {
+              // O singură reîncercare, doar pentru supraîncărcare temporară (nu pentru credit epuizat).
+              if (!/high demand|overloaded|try again|503|429|timp depășit/i.test(String(e1?.message || e1)) || /quota|credit/i.test(String(e1?.message || e1))) throw e1;
+              await new Promise(z => setTimeout(z, 3000));
+              r = await cuTimeout(() => caller(env, prompt(motor, domeniu, pagina)), motor, 30000);
+            }
             const j = parseJson(r.text);
             if (!j) throw new Error('Răspuns în format neașteptat');
             ev = { motor, status: 'PASS', model: r.model, mod, rezultat: curata(j) };
