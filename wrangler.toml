@@ -1,3 +1,9 @@
 name = "ai-lens"
 compatibility_date = "2026-09-09"
 pages_build_output_dir = "."
+
+# Audit gratuit aiventure.ro/audit/ (/api/lens-quick) — limite și rezultate păstrate o zi; aceeași bază ca WAO pe aiventure.ro (2026-11-30)
+[[d1_databases]]
+binding = "AUDITDB"
+database_name = "aiventure-wao"
+database_id = "81d5bfde-6e3c-4fc2-b33d-3502706564a1"
