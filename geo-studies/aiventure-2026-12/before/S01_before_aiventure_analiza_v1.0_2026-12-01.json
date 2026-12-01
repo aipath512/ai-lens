@@ -1,0 +1,527 @@
+{
+ "rows": 120,
+ "per_question": [
+  {
+   "q": "A01",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A01",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A02",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A02",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A03",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A03",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A04",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A04",
+   "mode": "B",
+   "n": 3,
+   "mention": 1,
+   "cite_own": 1
+  },
+  {
+   "q": "A05",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A05",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A06",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A06",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A07",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A07",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A08",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A08",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A09",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A09",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A10",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A10",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A11",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A11",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A12",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A12",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A13",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A13",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A14",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A14",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A15",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "A15",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K16",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K16",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K17",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K17",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K18",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K18",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K19",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K19",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K20",
+   "mode": "A",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  },
+  {
+   "q": "K20",
+   "mode": "B",
+   "n": 3,
+   "mention": 0,
+   "cite_own": 0
+  }
+ ],
+ "top_cited_domains": [
+  {
+   "domain": "websem.ro",
+   "citations": 21,
+   "questions": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13",
+    "A14"
+   ]
+  },
+  {
+   "domain": "gr-ai.ro",
+   "citations": 15,
+   "questions": [
+    "A01",
+    "A02",
+    "A03",
+    "A06",
+    "A07",
+    "A08",
+    "A13"
+   ]
+  },
+  {
+   "domain": "developers.google.com",
+   "citations": 11,
+   "questions": [
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A08",
+    "A13",
+    "A15"
+   ]
+  },
+  {
+   "domain": "daseo.ro",
+   "citations": 10,
+   "questions": [
+    "A01",
+    "A02",
+    "A06",
+    "A08"
+   ]
+  },
+  {
+   "domain": "seozilla.ro",
+   "citations": 8,
+   "questions": [
+    "A01",
+    "A06",
+    "A08"
+   ]
+  },
+  {
+   "domain": "onrc.ro",
+   "citations": 8,
+   "questions": [
+    "K16",
+    "K17",
+    "K19"
+   ]
+  },
+  {
+   "domain": "digitalcraft.ro",
+   "citations": 6,
+   "questions": [
+    "A02",
+    "A07",
+    "A12"
+   ]
+  },
+  {
+   "domain": "mogu.ro",
+   "citations": 5,
+   "questions": [
+    "A01",
+    "A06",
+    "A08"
+   ]
+  },
+  {
+   "domain": "aeoscore.eu",
+   "citations": 5,
+   "questions": [
+    "A07",
+    "A12"
+   ]
+  },
+  {
+   "domain": "binarycode.ro",
+   "citations": 4,
+   "questions": [
+    "A01",
+    "A13"
+   ]
+  },
+  {
+   "domain": "aysa.ro",
+   "citations": 4,
+   "questions": [
+    "A02",
+    "A03"
+   ]
+  },
+  {
+   "domain": "e-agentie.ro",
+   "citations": 4,
+   "questions": [
+    "A06",
+    "A12"
+   ]
+  },
+  {
+   "domain": "tgw.ro",
+   "citations": 3,
+   "questions": [
+    "A02",
+    "A03"
+   ]
+  },
+  {
+   "domain": "support.google.com",
+   "citations": 3,
+   "questions": [
+    "A05",
+    "A08",
+    "A15"
+   ]
+  },
+  {
+   "domain": "amplio.ro",
+   "citations": 3,
+   "questions": [
+    "A06"
+   ]
+  },
+  {
+   "domain": "smarters.ro",
+   "citations": 3,
+   "questions": [
+    "A02",
+    "A07",
+    "A12"
+   ]
+  },
+  {
+   "domain": "targetweb.ro",
+   "citations": 3,
+   "questions": [
+    "A08"
+   ]
+  },
+  {
+   "domain": "azai.ro",
+   "citations": 3,
+   "questions": [
+    "A11"
+   ]
+  },
+  {
+   "domain": "chronic.ro",
+   "citations": 3,
+   "questions": [
+    "A11"
+   ]
+  },
+  {
+   "domain": "allsoftagency.ro",
+   "citations": 3,
+   "questions": [
+    "A13"
+   ]
+  },
+  {
+   "domain": "netlogiq.ro",
+   "citations": 3,
+   "questions": [
+    "A14"
+   ]
+  },
+  {
+   "domain": "dwf.ro",
+   "citations": 3,
+   "questions": [
+    "A12",
+    "A14"
+   ]
+  },
+  {
+   "domain": "business.linkedin.com",
+   "citations": 3,
+   "questions": [
+    "K18"
+   ]
+  },
+  {
+   "domain": "static.anaf.ro",
+   "citations": 3,
+   "questions": [
+    "K17",
+    "K18"
+   ]
+  },
+  {
+   "domain": "novaweb.ro",
+   "citations": 2,
+   "questions": [
+    "A04"
+   ]
+  }
+ ],
+ "summary": {
+  "A_A": {
+   "answers": 45,
+   "mention": 0,
+   "cite_own": 0
+  },
+  "A_B": {
+   "answers": 45,
+   "mention": 1,
+   "cite_own": 1
+  },
+  "K_A": {
+   "answers": 15,
+   "mention": 0,
+   "cite_own": 0
+  },
+  "K_B": {
+   "answers": 15,
+   "mention": 0,
+   "cite_own": 0
+  }
+ }
+}
