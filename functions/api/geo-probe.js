@@ -1,29 +1,29 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.0 · 2026-12-01
+ * AI LENS™ — /api/geo-probe · v1.1 · 2026-12-01
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
- * Study: ECBTAX-GEO-2026-12 (ecbtax.com).
+ * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
+ * Each study has its own frozen questions and its own cap; nothing is shared between studies.
  *
- * POST { question, mode: 'A' | 'B', run: 1..5 }
- *   - question must be EXACTLY one of the frozen questions (checked by SHA-256 against ALLOWED below);
+ * POST { study?, question, mode: 'A' | 'B', run: 1..5 }   (study omitted = ECBTAX-GEO-2026-12, as in v1.0)
+ *   - question must be EXACTLY one of the frozen questions (checked by SHA-256 against the study's frozen list below);
  *     any other text is refused, so this endpoint cannot be used for anything else.
  *   - mode A: ChatGPT without tools (what the model knows).
  *   - mode B: ChatGPT with the web_search tool, approximate location Bucharest, Romania.
  *   - the question is sent as-is: no system text, no added instructions.
  * Returns { status, model, response_id, duration_ms, usage, web_search_calls, output_text, citations }.
  * Every call is also stored in D1 (AUDITDB, table geo_probe_runs) as evidence.
- * Hard cap: MAX_RUNS stored calls for this study; after that the endpoint refuses.
+ * Hard cap: max stored calls per study (STUDIES below); after that the endpoint refuses.
  * GET → version, study, number of allowed questions, calls used.
  * Uses the existing OPENAI_API_KEY / OPENAI_MODEL of the AI-LENS project. Touches no other endpoint.
  */
 
-const VERSION = '1.0';
-const STUDY = 'ECBTAX-GEO-2026-12';
-const MAX_RUNS = 320; // 29 questions x 5 runs x 2 modes = 290, plus margin for retries
+const VERSION = '1.1';
+const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
 
-// SHA-256 of each frozen question (intrebari_v1.json) → question id
-const ALLOWED = new Map([
+// ECBTAX: SHA-256 of each frozen question (intrebari_v1.json) → question id
+const ALLOWED_ECBTAX = new Map([
   ['7d179405f732daa2f4d4bc8de84d3331292f23ae0974df80d58bc31a10aeb6ae', 'C01'],
   ['184f92a8968e30a59a6921b3230b9359e98cdf318ffdca689319d307dd79cad1', 'C02'],
   ['4fc3cb3d71bb24e376724964abcceb97b19edee41327b79290b1281c23bb88dc', 'C03'],
@@ -55,6 +55,37 @@ const ALLOWED = new Map([
   ['0e8950bec4b5bd68abfa5690ff3171d437b30db92987818f510207bcd1865853', 'I4'],
 ]);
 
+// AIVENTURE: SHA-256 of each frozen question (geo-studies/intrebari_aiventure_v1.0_2026-12-01.json) → question id
+// A01–A15 = vizate (targeted), K16–K20 = control (pages not modified during the study)
+const ALLOWED_AIVENTURE = new Map([
+  ['8cf2f1bac5946cd5843bc9fc79e20dfe33dec462cfaeaed28ec721ad15fbec96', 'A01'],
+  ['b2103b7031deda1072bab4c7fbd2a92e818e960ce62bf1844f599a3d9f4f5011', 'A02'],
+  ['52bebca495a0189313bfeb96940b155bffd5a507e57945277a0b513615d29f01', 'A03'],
+  ['821bd9a2e34131d8ea2fafd1a2643e6a1fb2c58d26146e6912ecff4919df5bd1', 'A04'],
+  ['57f362ee1f88752bfe1485bf051adcc6796094abac19911605361b3a243d80ca', 'A05'],
+  ['6fadddc7b7083b494f1e9de917f622a89ff13a5605c72c74c893719ef52aca8f', 'A06'],
+  ['f25ea47958376169a6f248a7b94e6aa475e3d28976b83910fac7e182ef97d134', 'A07'],
+  ['d053010479ebdd2946544263ccff1315ea3bfe664905a33e561bbdfce61e207d', 'A08'],
+  ['c7533cda73e9173b500e3df511c0f282758dad08551be7d4f056cc10e2a95960', 'A09'],
+  ['ff1c0a9e83151ad2be92f17711db197e5c83fed7e00949f02695b0c92ad43793', 'A10'],
+  ['11411668c1880238bfb1c7eb362b8a902647772fd3b26d2f229cc8b5c4db6b0f', 'A11'],
+  ['0613630d4805dc94702e421f85db8166e41b325161f1b2a01fa00f2bb7efda32', 'A12'],
+  ['6184e4f28c33352e766b57d410766b58e7300b394ede0f6ec451bc62d4f206d9', 'A13'],
+  ['afd0d7f185bd105a2bee7b7eee32a7f84841efb29c61b6e3f947cab8d8b7d3f8', 'A14'],
+  ['2db4d1506ab83b4df3a9cda1663887fee087b2e7bc2cb46e5d7fab19a8408059', 'A15'],
+  ['bc3f97d39452544f803d34af9614e8420b8428fe1c01859322fda14b62068e5e', 'K16'],
+  ['007d1af5c1c052f0ded4c3e2c42cd075f3fdc79764760d3cc3bb2f706db9fc7f', 'K17'],
+  ['17111833a33f2cf91239ecfc5be4efa73c457a3b80bc3ee424b16d0f9f94cbe3', 'K18'],
+  ['2a8087a9102f6fe059f58c615191da58c4263f93f1f63fcecb37b49ea8b8da57', 'K19'],
+  ['ea0d7492c2db780ec56cd4039a5636c8f9291c77dc19b7de9a521834700bb1b1', 'K20'],
+]);
+
+// study → frozen questions + hard cap of stored calls
+const STUDIES = {
+  'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
+  'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 440 } // 20 q x 5 runs x 2 modes = 200, BEFORE + AFTER = 400 + margin
+};
+
 const enc = new TextEncoder();
 async function sha256(t) {
   const d = await crypto.subtle.digest('SHA-256', enc.encode(t));
@@ -62,14 +93,20 @@ async function sha256(t) {
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o, null, 2), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-async function used(env) {
+async function used(env, study) {
   if (!env.AUDITDB) return null;
-  const r = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ?').bind(STUDY).first();
+  const r = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ?').bind(study).first();
   return r ? r.n : 0;
 }
 
-export async function onRequestGet({ env }) {
-  return json({ service: 'geo-probe', version: VERSION, study: STUDY, allowed_questions: ALLOWED.size, calls_used: await used(env), max_calls: MAX_RUNS });
+export async function onRequestGet({ request, env }) {
+  const q = new URL(request.url).searchParams.get('study');
+  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, allowed_questions: STUDIES[q].allowed.size, calls_used: await used(env, q), max_calls: STUDIES[q].max });
+  const all = {};
+  for (const [k, v] of Object.entries(STUDIES)) all[k] = { allowed_questions: v.allowed.size, calls_used: await used(env, k), max_calls: v.max };
+  const d = all[DEFAULT_STUDY];
+  // v1.0 fields kept for the default study, plus the list of all studies
+  return json({ service: 'geo-probe', version: VERSION, study: DEFAULT_STUDY, allowed_questions: d.allowed_questions, calls_used: d.calls_used, max_calls: d.max_calls, studies: all });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -78,13 +115,16 @@ export async function onRequestPost({ request, env }) {
   const question = String(body.question || '');
   const mode = body.mode === 'B' ? 'B' : body.mode === 'A' ? 'A' : null;
   const run = Number.isInteger(body.run) ? body.run : null;
+  const STUDY = body.study == null ? DEFAULT_STUDY : String(body.study);
+  const S = STUDIES[STUDY];
+  if (!S) return json({ error: 'unknown study', studies: Object.keys(STUDIES) }, 400);
   if (!mode) return json({ error: "mode must be 'A' or 'B'" }, 400);
   const qhash = await sha256(question);
-  const qid = ALLOWED.get(qhash);
+  const qid = S.allowed.get(qhash);
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
   if (!env.OPENAI_API_KEY) return json({ error: 'OPENAI_API_KEY not configured' }, 503);
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
-  if ((await used(env)) >= MAX_RUNS) return json({ error: 'study cap reached', max_calls: MAX_RUNS }, 429);
+  if ((await used(env, STUDY)) >= S.max) return json({ error: 'study cap reached', study: STUDY, max_calls: S.max }, 429);
 
   const payload = { model: env.OPENAI_MODEL || 'gpt-5.6-terra', input: question };
   if (mode === 'B') payload.tools = [{ type: 'web_search', user_location: LOCATION }];

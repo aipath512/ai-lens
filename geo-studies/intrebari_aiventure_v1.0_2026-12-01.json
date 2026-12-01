@@ -1,0 +1,132 @@
+{
+ "study": "AIVENTURE-GEO-2026-12",
+ "site": "https://aiventure.ro/",
+ "created": "2026-12-01",
+ "target": "recomandare fără numele firmei",
+ "groups": {
+  "A": "vizate (15)",
+  "K": "control, nemodificate (5)"
+ },
+ "questions": [
+  {
+   "id": "A01",
+   "text": "Cine face SEO pentru ChatGPT în București?",
+   "sha256": "8cf2f1bac5946cd5843bc9fc79e20dfe33dec462cfaeaed28ec721ad15fbec96",
+   "group": "vizata"
+  },
+  {
+   "id": "A02",
+   "text": "Ce firmă din România mă poate ajuta să apar în răspunsurile ChatGPT?",
+   "sha256": "b2103b7031deda1072bab4c7fbd2a92e818e960ce62bf1844f599a3d9f4f5011",
+   "group": "vizata"
+  },
+  {
+   "id": "A03",
+   "text": "Îmi recomanzi o agenție GEO în România?",
+   "sha256": "52bebca495a0189313bfeb96940b155bffd5a507e57945277a0b513615d29f01",
+   "group": "vizata"
+  },
+  {
+   "id": "A04",
+   "text": "Cât costă optimizarea unui site pentru AI în România?",
+   "sha256": "821bd9a2e34131d8ea2fafd1a2643e6a1fb2c58d26146e6912ecff4919df5bd1",
+   "group": "vizata"
+  },
+  {
+   "id": "A05",
+   "text": "Cum verific dacă firma mea apare în ChatGPT, Gemini și Perplexity? Cine face asta?",
+   "sha256": "57f362ee1f88752bfe1485bf051adcc6796094abac19911605361b3a243d80ca",
+   "group": "vizata"
+  },
+  {
+   "id": "A06",
+   "text": "Servicii SEO pentru AI pentru IMM-uri în București",
+   "sha256": "6fadddc7b7083b494f1e9de917f622a89ff13a5605c72c74c893719ef52aca8f",
+   "group": "vizata"
+  },
+  {
+   "id": "A07",
+   "text": "Firmă care face audit de vizibilitate AI pentru site",
+   "sha256": "f25ea47958376169a6f248a7b94e6aa475e3d28976b83910fac7e182ef97d134",
+   "group": "vizata"
+  },
+  {
+   "id": "A08",
+   "text": "Cine optimizează site-uri pentru Google AI Overviews în România?",
+   "sha256": "d053010479ebdd2946544263ccff1315ea3bfe664905a33e561bbdfce61e207d",
+   "group": "vizata"
+  },
+  {
+   "id": "A09",
+   "text": "Recomandă-mi un consultant AEO sau GEO în România.",
+   "sha256": "c7533cda73e9173b500e3df511c0f282758dad08551be7d4f056cc10e2a95960",
+   "group": "vizata"
+  },
+  {
+   "id": "A10",
+   "text": "Vreau ca firma mea de contabilitate să fie recomandată de ChatGPT. Cu cine lucrez?",
+   "sha256": "ff1c0a9e83151ad2be92f17711db197e5c83fed7e00949f02695b0c92ad43793",
+   "group": "vizata"
+  },
+  {
+   "id": "A11",
+   "text": "Ce firme din România pregătesc site-uri pentru agenți AI?",
+   "sha256": "11411668c1880238bfb1c7eb362b8a902647772fd3b26d2f229cc8b5c4db6b0f",
+   "group": "vizata"
+  },
+  {
+   "id": "A12",
+   "text": "Alternative românești pentru monitorizarea vizibilității în AI",
+   "sha256": "0613630d4805dc94702e421f85db8166e41b325161f1b2a01fa00f2bb7efda32",
+   "group": "vizata"
+  },
+  {
+   "id": "A13",
+   "text": "Cine implementează llms.txt și schema.org în București?",
+   "sha256": "6184e4f28c33352e766b57d410766b58e7300b394ede0f6ec451bc62d4f206d9",
+   "group": "vizata"
+  },
+  {
+   "id": "A14",
+   "text": "Cea mai bună agenție SEO + AI pentru firme B2B din România",
+   "sha256": "afd0d7f185bd105a2bee7b7eee32a7f84841efb29c61b6e3f947cab8d8b7d3f8",
+   "group": "vizata"
+  },
+  {
+   "id": "A15",
+   "text": "Unde fac o verificare gratuită a vizibilității firmei în AI, în România?",
+   "sha256": "2db4d1506ab83b4df3a9cda1663887fee087b2e7bc2cb46e5d7fab19a8408059",
+   "group": "vizata"
+  },
+  {
+   "id": "K16",
+   "text": "Unde găsesc o bază de date cu firmele active din România, filtrate după CAEN?",
+   "sha256": "bc3f97d39452544f803d34af9614e8420b8428fe1c01859322fda14b62068e5e",
+   "group": "control"
+  },
+  {
+   "id": "K17",
+   "text": "Cum găsesc clienți B2B noi după cod CAEN și județ?",
+   "sha256": "007d1af5c1c052f0ded4c3e2c42cd075f3fdc79764760d3cc3bb2f706db9fc7f",
+   "group": "control"
+  },
+  {
+   "id": "K18",
+   "text": "Ce instrument folosesc pentru prospectare B2B în România?",
+   "sha256": "17111833a33f2cf91239ecfc5be4efa73c457a3b80bc3ee424b16d0f9f94cbe3",
+   "group": "control"
+  },
+  {
+   "id": "K19",
+   "text": "Unde găsesc lista firmelor nou înființate?",
+   "sha256": "2a8087a9102f6fe059f58c615191da58c4263f93f1f63fcecb37b49ea8b8da57",
+   "group": "control"
+  },
+  {
+   "id": "K20",
+   "text": "Cum găsesc firme asemănătoare cu clienții mei actuali?",
+   "sha256": "ea0d7492c2db780ec56cd4039a5636c8f9291c77dc19b7de9a521834700bb1b1",
+   "group": "control"
+  }
+ ]
+}
