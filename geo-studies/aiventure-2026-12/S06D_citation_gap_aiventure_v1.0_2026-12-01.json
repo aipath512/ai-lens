@@ -1,0 +1,475 @@
+{
+ "client": "aiventure.ro",
+ "answers": 45,
+ "competitors": [
+  {
+   "domain": "websem.ro",
+   "citations": 26,
+   "questions": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A13",
+    "A14"
+   ],
+   "top_url": "https://websem.ro/servicii/aeo",
+   "page_type": "pagina_serviciu",
+   "why_snippets": [
+    "- **Websem** — agenție din București, fondată în 2013; oferă AEO și GEO împreună cu SEO clasic, PPC și automatizare AI.",
+    "([websem.ro](https://websem.ro/servicii/aeo?utm_source=openai))",
+    "**Websem** — agenție SEO activă din 2013 care oferă GEO/AEO pentru ChatGPT, Perplexity, Gemini, Claude și Google AI Overviews."
+   ],
+   "features": {
+    "title": "Agenție AEO (Answer Engine Optimization) din București — vizibilitate AI în ChatGPT, Perplexity, AI Overviews — Websem",
+    "words": 2528,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "BreadcrumbList",
+     "ContactPoint",
+     "Country",
+     "FAQPage",
+     "ImageObject",
+     "ListItem",
+     "Offer",
+     "OfferCatalog",
+     "Place",
+     "PostalAddress",
+     "PriceSpecification"
+    ],
+    "mentions_geo": 12,
+    "mentions_chatgpt": 20
+   }
+  },
+  {
+   "domain": "gr-ai.ro",
+   "citations": 15,
+   "questions": [
+    "A01",
+    "A02",
+    "A03",
+    "A06",
+    "A07",
+    "A08",
+    "A13"
+   ],
+   "top_url": "https://gr-ai.ro/ai",
+   "page_type": "pagina_serviciu",
+   "why_snippets": [
+    "([gr-ai.ro](https://gr-ai.ro/ai?utm_source=openai))",
+    "([gr-ai.ro](https://gr-ai.ro/))",
+    "([gr-ai.ro](https://gr-ai.ro/?utm_source=openai))"
+   ],
+   "features": {
+    "title": "Profil AI — Generative Engine Optimization | gr.AI",
+    "words": 2458,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "Article",
+     "BreadcrumbList",
+     "ContactPoint",
+     "Country",
+     "EducationalOccupationalCredential",
+     "FAQPage",
+     "ListItem",
+     "NewsArticle",
+     "OfferCatalog",
+     "Organization",
+     "Person"
+    ],
+    "mentions_geo": 28,
+    "mentions_chatgpt": 11
+   }
+  },
+  {
+   "domain": "daseo.ro",
+   "citations": 10,
+   "questions": [
+    "A01",
+    "A02",
+    "A06",
+    "A08"
+   ],
+   "top_url": "https://daseo.ro/",
+   "page_type": "homepage/altul",
+   "why_snippets": [
+    "- **DASEO** — agenție SEO & GEO din București; menționează audit, SEO lunar, SEO local și optimizare pentru răspunsurile ChatGPT/Claude/AI Overviews.",
+    "([daseo.ro](https://daseo.ro/?utm_source=openai))",
+    "- **DASEO** — SEO local, audit, e-commerce și GEO; afișează pachete de la aproximativ 750 lei/lună și urmărește inclusiv vizibilitatea în ChatGPT, Gemini și Claude."
+   ],
+   "features": {
+    "title": "Agentie SEO Bucuresti | Servicii SEO si GEO – DASEO",
+    "words": 1849,
+    "prices": 4,
+    "case_study": true,
+    "lists_agencies": false,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "Article",
+     "FAQPage",
+     "ImageObject",
+     "Organization",
+     "Person",
+     "Question",
+     "SearchAction",
+     "WebPage",
+     "WebSite"
+    ],
+    "mentions_geo": 14,
+    "mentions_chatgpt": 8
+   }
+  },
+  {
+   "domain": "seozilla.ro",
+   "citations": 8,
+   "questions": [
+    "A01",
+    "A06",
+    "A08"
+   ],
+   "top_url": "https://seozilla.ro/",
+   "page_type": "homepage/altul",
+   "why_snippets": [
+    "- **SEOzilla** — agenție de marketing digital din București care include GEO, AI Overviews, ChatGPT și Perplexity în oferta sa.",
+    "([seozilla.ro](https://seozilla.ro/?utm_source=openai))",
+    "- **Seozilla** — SEO, Google Ads și optimizare pentru AI Overviews, ChatGPT și Perplexity, cu accent declarat pe tracking și conversii."
+   ],
+   "features": {
+    "title": "Agenție marketing digital București pentru SEO, Ads și AI",
+    "words": 1028,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "AggregateRating",
+     "Answer",
+     "ContactPoint",
+     "Country",
+     "FAQPage",
+     "GeoCoordinates",
+     "LocalBusiness",
+     "OpeningHoursSpecification",
+     "Organization",
+     "Person",
+     "PostalAddress",
+     "QuantitativeValue"
+    ],
+    "mentions_geo": 9,
+    "mentions_chatgpt": 6
+   }
+  },
+  {
+   "domain": "digitalcraft.ro",
+   "citations": 6,
+   "questions": [
+    "A02",
+    "A07",
+    "A12"
+   ],
+   "top_url": "https://digitalcraft.ro/servicii/geo-aeo/platforma-ai-visibility/",
+   "page_type": "pagina_serviciu",
+   "why_snippets": [
+    "([digitalcraft.ro](https://digitalcraft.ro/en/services/geo-aeo/?utm_source=openai))",
+    "([digitalcraft.ro](https://digitalcraft.ro/servicii/geo-aeo/platforma-ai-visibility/?utm_source=openai)) |",
+    "([digitalcraft.ro](https://digitalcraft.ro/servicii/geo-aeo/platforma-ai-visibility/?utm_source=openai))"
+   ],
+   "features": {
+    "title": "Platformă de monitorizare AI Visibility | Digital Craft",
+    "words": 1504,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": false,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "Brand",
+     "BreadcrumbList",
+     "CollegeOrUniversity",
+     "Country",
+     "EntryPoint",
+     "FAQPage",
+     "GeoCoordinates",
+     "ImageObject",
+     "ListItem",
+     "Offer",
+     "OfferCatalog"
+    ],
+    "mentions_geo": 19,
+    "mentions_chatgpt": 5
+   }
+  },
+  {
+   "domain": "mogu.ro",
+   "citations": 5,
+   "questions": [
+    "A01",
+    "A06",
+    "A08"
+   ],
+   "top_url": "https://mogu.ro/",
+   "page_type": "homepage/altul",
+   "why_snippets": [
+    "- **Mogu (București)** — SEO + GEO; menționează explicit optimizare pentru AI Overviews, AI Mode, Gemini, ChatGPT și Perplexity.",
+    "([mogu.ro](https://mogu.ro/?utm_source=openai))",
+    "- **Mogu** — focus pe SEO pentru business-uri locale și e-commerce, plus AEO/GEO pentru ChatGPT, Gemini, Perplexity și AI Overviews."
+   ],
+   "features": {
+    "title": "Agenție SEO București | SEO, AEO și GEO | Mogu",
+    "words": 1940,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": false,
+    "schema": [
+     "ImageObject",
+     "Organization",
+     "PostalAddress",
+     "WebPage",
+     "WebSite"
+    ],
+    "mentions_geo": 11,
+    "mentions_chatgpt": 6
+   }
+  },
+  {
+   "domain": "aeoscore.eu",
+   "citations": 5,
+   "questions": [
+    "A07",
+    "A12"
+   ],
+   "top_url": "https://aeoscore.eu/ro/home",
+   "page_type": "homepage/altul",
+   "why_snippets": [
+    "| **AEOScore (Sentio Digital Laboratories)** | Audit + consultanță | Evaluează separat SEO, GEO și AEO, cu scoruri 0–100; e mai apropiat de un serviciu de audit/implementare decât de un SaaS clasic de monitorizare continuă.",
+    "([aeoscore.eu](https://aeoscore.eu/ro/home?utm_source=openai)) |",
+    "- Vrei **audit + recomandări concrete de implementare**: **AEOScore**, **Plum Media** sau **e-agentie**."
+   ],
+   "features": {
+    "title": "AEOScore — Fă-ți afacerea vizibilă pentru AI | AEOScore",
+    "words": 2500,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "FAQPage",
+     "GeoCoordinates",
+     "HowTo",
+     "HowToStep",
+     "OpeningHoursSpecification",
+     "PostalAddress",
+     "Question",
+     "Service",
+     "SpeakableSpecification",
+     "WebPage",
+     "WebSite"
+    ],
+    "mentions_geo": 18,
+    "mentions_chatgpt": 10
+   }
+  },
+  {
+   "domain": "binarycode.ro",
+   "citations": 4,
+   "questions": [
+    "A01",
+    "A13"
+   ],
+   "top_url": "https://binarycode.ro/seo/",
+   "page_type": "homepage/altul",
+   "why_snippets": [
+    "- **BinaryCode** — agenție SEO din București care declară optimizare pentru ChatGPT, Gemini și Perplexity, pe lângă SEO convențional.",
+    "([binarycode.ro](https://binarycode.ro/seo/?utm_source=openai))",
+    "- **BinaryCode** — agenție din București cu experiență veche în web/SEO; promovează explicit optimizarea pentru a fi citat de ChatGPT, Gemini și Perplexity."
+   ],
+   "features": {
+    "title": "Agenție SEO și GEO: optimizare pentru Google și AI | BinaryCode",
+    "words": 1810,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "BreadcrumbList",
+     "City",
+     "Country",
+     "FAQPage",
+     "GeoCoordinates",
+     "ListItem",
+     "Offer",
+     "OfferCatalog",
+     "PostalAddress",
+     "Question",
+     "Service"
+    ],
+    "mentions_geo": 15,
+    "mentions_chatgpt": 5
+   }
+  },
+  {
+   "domain": "aysa.ro",
+   "citations": 4,
+   "questions": [
+    "A02",
+    "A03"
+   ],
+   "top_url": "https://aysa.ro/agentie-geo/",
+   "page_type": "lista_agentii",
+   "why_snippets": [
+    "**AYSA** — combină SEO, AEO și GEO și declară experiență îndelungată în SEO; potrivită mai ales pentru IMM-uri care au nevoie întâi să-și pună la punct site-ul și conținutul.",
+    "([aysa.ro](https://aysa.ro/agentie-geo/?utm_source=openai))",
+    "([aysa.ro](https://aysa.ro/agentie-geo/))"
+   ],
+   "features": {
+    "title": "Agenție GEO sau AI SEO employee? | AYSA",
+    "words": 2194,
+    "prices": 0,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "BreadcrumbList",
+     "FAQPage",
+     "ListItem",
+     "Organization",
+     "Question",
+     "WebPage",
+     "WebSite"
+    ],
+    "mentions_geo": 38,
+    "mentions_chatgpt": 7
+   }
+  },
+  {
+   "domain": "e-agentie.ro",
+   "citations": 4,
+   "questions": [
+    "A06",
+    "A12"
+   ],
+   "top_url": "https://e-agentie.ro/",
+   "page_type": "lista_agentii",
+   "why_snippets": [
+    "- **e-agentie** — potrivită pentru IMM-uri și magazine online care au nevoie de SEO tehnic, conținut, link building și vizibilitate în AI; indică abonamente de la 2.300 lei/lună + TVA.",
+    "([e-agentie.ro](https://e-agentie.ro/?utm_source=openai))",
+    "| **e-agentie** | Serviciu/agenție | Verifică dacă brandul este recomandat sau menționat de ChatGPT, Gemini și Google AI."
+   ],
+   "features": {
+    "title": "Agenție SEO, link building și vizibilitate în AI | e-agentie",
+    "words": 1710,
+    "prices": 16,
+    "case_study": true,
+    "lists_agencies": true,
+    "faq": true,
+    "schema": [
+     "Answer",
+     "City",
+     "ContactPoint",
+     "Country",
+     "EntryPoint",
+     "FAQPage",
+     "ImageObject",
+     "Offer",
+     "OfferCatalog",
+     "OpeningHoursSpecification",
+     "Organization",
+     "PostalAddress"
+    ],
+    "mentions_geo": 0,
+    "mentions_chatgpt": 4
+   }
+  }
+ ],
+ "client_pages": {
+  "https://aiventure.ro/servicii-geo/": {
+   "title": "Servicii SEO pentru AI și ChatGPT · București · Prețuri | AiVenture",
+   "words": 2930,
+   "prices": 26,
+   "case_study": true,
+   "lists_agencies": false,
+   "faq": true,
+   "schema": [
+    "Answer",
+    "BreadcrumbList",
+    "ContactPoint",
+    "Country",
+    "EntryPoint",
+    "FAQPage",
+    "ImageObject",
+    "ListItem",
+    "Offer",
+    "OfferCatalog",
+    "Organization",
+    "Place"
+   ],
+   "mentions_geo": 52,
+   "mentions_chatgpt": 23
+  },
+  "https://aiventure.ro/agentie-geo-romania/": {
+   "title": "Agenție GEO în România · cum alegi, prețuri publice | AiVenture",
+   "words": 933,
+   "prices": 24,
+   "case_study": true,
+   "lists_agencies": true,
+   "faq": true,
+   "schema": [
+    "Answer",
+    "BreadcrumbList",
+    "City",
+    "ContactPoint",
+    "Country",
+    "EntryPoint",
+    "FAQPage",
+    "ImageObject",
+    "ListItem",
+    "Offer",
+    "OfferCatalog",
+    "Organization"
+   ],
+   "mentions_geo": 27,
+   "mentions_chatgpt": 1
+  },
+  "https://aiventure.ro/seo-chatgpt-bucuresti/": {
+   "title": "SEO pentru ChatGPT în București · optimizare GEO | AiVenture",
+   "words": 877,
+   "prices": 13,
+   "case_study": true,
+   "lists_agencies": false,
+   "faq": true,
+   "schema": [
+    "Answer",
+    "BreadcrumbList",
+    "City",
+    "ContactPoint",
+    "Country",
+    "EntryPoint",
+    "FAQPage",
+    "ImageObject",
+    "ListItem",
+    "Offer",
+    "OfferCatalog",
+    "Organization"
+   ],
+   "mentions_geo": 11,
+   "mentions_chatgpt": 16
+  }
+ }
+}
