@@ -1,27 +1,31 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.1 · 2026-12-01
+ * AI LENS™ — /api/geo-probe · v1.2 · 2026-12-14
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
  *
- * POST { study?, question, mode: 'A' | 'B', run: 1..5 }   (study omitted = ECBTAX-GEO-2026-12, as in v1.0)
+ * v1.2 — new optional field `engine`: chatgpt (default, unchanged from v1.1) | perplexity | gemini | claude.
+ *   Same frozen questions, same D1 evidence table (new column `engine`, added automatically), separate cap per engine.
+ *   Uses the keys already configured in the AI-LENS project: OPENAI / PERPLEXITY / GEMINI / ANTHROPIC.
+ *
+ * POST { study?, engine?, question, mode: 'A' | 'B', run: 1..5 }
  *   - question must be EXACTLY one of the frozen questions (checked by SHA-256 against the study's frozen list below);
  *     any other text is refused, so this endpoint cannot be used for anything else.
- *   - mode A: ChatGPT without tools (what the model knows).
- *   - mode B: ChatGPT with the web_search tool, approximate location Bucharest, Romania.
+ *   - mode A: the model without web search (what the model knows). Not available for perplexity (it always searches).
+ *   - mode B: the model with its own web search, location Bucharest, Romania where the API accepts a location
+ *     (ChatGPT, Claude, Perplexity). Gemini's API takes no location: its searches run from Google's side.
  *   - the question is sent as-is: no system text, no added instructions.
- * Returns { status, model, response_id, duration_ms, usage, web_search_calls, output_text, citations }.
- * Every call is also stored in D1 (AUDITDB, table geo_probe_runs) as evidence.
- * Hard cap: max stored calls per study (STUDIES below); after that the endpoint refuses.
- * GET → version, study, number of allowed questions, calls used.
- * Uses the existing OPENAI_API_KEY / OPENAI_MODEL of the AI-LENS project. Touches no other endpoint.
+ * Returns { status, engine, model, response_id, duration_ms, usage, web_search_calls, output_text, citations }.
+ * Every call is stored in D1 (AUDITDB, table geo_probe_runs) as evidence. Hard cap per study and engine.
+ * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.1';
+const VERSION = '1.2';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
-
+const ENGINES = ['chatgpt', 'perplexity', 'gemini', 'claude'];
+const OTHER_ENGINE_CAP = 200; // per study, per engine other than chatgpt: 20 q x 5 runs x 2 modes
 // ECBTAX: SHA-256 of each frozen question (intrebari_v1.json) → question id
 const ALLOWED_ECBTAX = new Map([
   ['7d179405f732daa2f4d4bc8de84d3331292f23ae0974df80d58bc31a10aeb6ae', 'C01'],
@@ -80,7 +84,7 @@ const ALLOWED_AIVENTURE = new Map([
   ['ea0d7492c2db780ec56cd4039a5636c8f9291c77dc19b7de9a521834700bb1b1', 'K20'],
 ]);
 
-// study → frozen questions + hard cap of stored calls
+// study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
 const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 440 } // 20 q x 5 runs x 2 modes = 200, BEFORE + AFTER = 400 + margin
@@ -93,20 +97,138 @@ async function sha256(t) {
 }
 const json = (o, status = 200) => new Response(JSON.stringify(o, null, 2), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
-async function used(env, study) {
+let engineColumnReady = false;
+async function ensureEngineColumn(env) {
+  if (engineColumnReady || !env.AUDITDB) return;
+  try { await env.AUDITDB.prepare('ALTER TABLE geo_probe_runs ADD COLUMN engine TEXT').run(); } catch (e) { /* column already exists */ }
+  engineColumnReady = true;
+}
+
+async function used(env, study, engine = 'chatgpt') {
   if (!env.AUDITDB) return null;
-  const r = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ?').bind(study).first();
+  await ensureEngineColumn(env);
+  const sql = engine === 'chatgpt'
+    ? "SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND (engine IS NULL OR engine = 'chatgpt')"
+    : 'SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND engine = ?';
+  const st = engine === 'chatgpt' ? env.AUDITDB.prepare(sql).bind(study) : env.AUDITDB.prepare(sql).bind(study, engine);
+  const r = await st.first();
   return r ? r.n : 0;
+}
+const capOf = (S, engine) => (engine === 'chatgpt' ? S.max : OTHER_ENGINE_CAP);
+
+async function timedFetch(url, init) {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
+  try { return await fetch(url, { ...init, signal: ac.signal }); } finally { clearTimeout(timer); }
+}
+const empty = () => ({ status: 'ERROR', model: null, response_id: null, usage: null, web_search_calls: 0, output_text: '', citations: [], error: null });
+
+async function runChatGPT(env, question, web) {
+  const out = empty();
+  if (!env.OPENAI_API_KEY) { out.error = 'OPENAI_API_KEY not configured'; return out; }
+  const payload = { model: env.OPENAI_MODEL || 'gpt-5.6-terra', input: question };
+  if (web) payload.tools = [{ type: 'web_search', user_location: LOCATION }];
+  const r = await timedFetch('https://api.openai.com/v1/responses', {
+    method: 'POST', headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) { out.error = `HTTP ${r.status}: ${JSON.stringify(data?.error || data || '').slice(0, 300)}`; return out; }
+  out.status = 'OK'; out.model = data.model || null; out.response_id = data.id || null; out.usage = data.usage || null;
+  const texts = [], cites = [];
+  for (const item of data.output || []) {
+    if (item.type === 'web_search_call') out.web_search_calls++;
+    if (item.type === 'message') for (const c of item.content || []) {
+      if (c.type === 'output_text') {
+        texts.push(c.text || '');
+        for (const a of c.annotations || []) if (a.type === 'url_citation') cites.push({ url: a.url, title: a.title || '' });
+      }
+    }
+  }
+  out.output_text = texts.join('\n'); out.citations = cites;
+  return out;
+}
+
+async function runPerplexity(env, question) {
+  const out = empty();
+  if (!env.PERPLEXITY_API_KEY) { out.error = 'PERPLEXITY_API_KEY not configured'; return out; }
+  const payload = {
+    model: env.PERPLEXITY_MODEL || 'sonar-pro',
+    messages: [{ role: 'user', content: question }],
+    web_search_options: { user_location: { country: 'RO', city: 'Bucharest' } }
+  };
+  const r = await timedFetch('https://api.perplexity.ai/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${env.PERPLEXITY_API_KEY}`, 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) { out.error = `HTTP ${r.status}: ${JSON.stringify(data?.error || data || '').slice(0, 300)}`; return out; }
+  out.status = 'OK'; out.model = data.model || null; out.response_id = data.id || null; out.usage = data.usage || null;
+  out.output_text = data.choices?.[0]?.message?.content || '';
+  const results = Array.isArray(data.search_results) ? data.search_results : [];
+  const urls = Array.isArray(data.citations) ? data.citations : results.map((s) => s.url);
+  out.citations = urls.filter(Boolean).map((u) => ({ url: u, title: (results.find((s) => s.url === u) || {}).title || '' }));
+  out.web_search_calls = out.citations.length ? 1 : 0;
+  return out;
+}
+
+async function runGemini(env, question, web) {
+  const out = empty();
+  if (!env.GEMINI_API_KEY) { out.error = 'GEMINI_API_KEY not configured'; return out; }
+  const model = env.GEMINI_MODEL || 'gemini-3.8-flash';
+  const payload = { contents: [{ parts: [{ text: question }] }] };
+  if (web) payload.tools = [{ google_search: {} }];
+  const r = await timedFetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) { out.error = `HTTP ${r.status}: ${JSON.stringify(data?.error || data || '').slice(0, 300)}`; return out; }
+  const cand = data.candidates?.[0] || {};
+  out.status = 'OK'; out.model = data.modelVersion || model; out.response_id = data.responseId || null; out.usage = data.usageMetadata || null;
+  out.output_text = (cand.content?.parts || []).map((p) => p.text || '').join('\n');
+  const gm = cand.groundingMetadata || {};
+  out.web_search_calls = (gm.webSearchQueries || []).length;
+  // Gemini returns redirect links; the real domain is in `title`. Both are kept.
+  out.citations = (gm.groundingChunks || []).filter((c) => c.web).map((c) => ({ url: c.web.uri || '', title: c.web.title || '', domain: c.web.domain || c.web.title || '' }));
+  return out;
+}
+
+async function runClaude(env, question, web) {
+  const out = empty();
+  if (!env.ANTHROPIC_API_KEY) { out.error = 'ANTHROPIC_API_KEY not configured'; return out; }
+  const payload = { model: env.ANTHROPIC_MODEL || 'claude-sonnet-5', max_tokens: 2048, messages: [{ role: 'user', content: question }] };
+  if (web) payload.tools = [{ type: 'web_search_20250305', name: 'web_search', max_uses: 5, user_location: { type: 'approximate', city: 'Bucharest', country: 'RO', timezone: 'Europe/Bucharest' } }];
+  const r = await timedFetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+  });
+  const data = await r.json().catch(() => null);
+  if (!r.ok || !data) { out.error = `HTTP ${r.status}: ${JSON.stringify(data?.error || data || '').slice(0, 300)}`; return out; }
+  out.status = 'OK'; out.model = data.model || null; out.response_id = data.id || null; out.usage = data.usage || null;
+  const texts = [], cites = [];
+  for (const b of data.content || []) {
+    if (b.type === 'server_tool_use') out.web_search_calls++;
+    if (b.type === 'text') {
+      texts.push(b.text || '');
+      for (const c of b.citations || []) if (c.url) cites.push({ url: c.url, title: c.title || '' });
+    }
+  }
+  out.output_text = texts.join('');
+  const seen = new Set();
+  out.citations = cites.filter((c) => (seen.has(c.url) ? false : seen.add(c.url)));
+  return out;
 }
 
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams.get('study');
-  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, allowed_questions: STUDIES[q].allowed.size, calls_used: await used(env, q), max_calls: STUDIES[q].max });
+  const describe = async (k, v) => {
+    const per = {};
+    for (const e of ENGINES) per[e] = { calls_used: await used(env, k, e), max_calls: capOf(v, e) };
+    return { allowed_questions: v.allowed.size, calls_used: per.chatgpt.calls_used, max_calls: v.max, engines: per };
+  };
+  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, ...(await describe(q, STUDIES[q])) });
   const all = {};
-  for (const [k, v] of Object.entries(STUDIES)) all[k] = { allowed_questions: v.allowed.size, calls_used: await used(env, k), max_calls: v.max };
+  for (const [k, v] of Object.entries(STUDIES)) all[k] = await describe(k, v);
   const d = all[DEFAULT_STUDY];
   // v1.0 fields kept for the default study, plus the list of all studies
-  return json({ service: 'geo-probe', version: VERSION, study: DEFAULT_STUDY, allowed_questions: d.allowed_questions, calls_used: d.calls_used, max_calls: d.max_calls, studies: all });
+  return json({ service: 'geo-probe', version: VERSION, study: DEFAULT_STUDY, allowed_questions: d.allowed_questions, calls_used: d.calls_used, max_calls: d.max_calls, engines: ENGINES, studies: all });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -115,60 +237,36 @@ export async function onRequestPost({ request, env }) {
   const question = String(body.question || '');
   const mode = body.mode === 'B' ? 'B' : body.mode === 'A' ? 'A' : null;
   const run = Number.isInteger(body.run) ? body.run : null;
+  const engine = body.engine == null ? 'chatgpt' : String(body.engine).toLowerCase();
   const STUDY = body.study == null ? DEFAULT_STUDY : String(body.study);
   const S = STUDIES[STUDY];
   if (!S) return json({ error: 'unknown study', studies: Object.keys(STUDIES) }, 400);
+  if (!ENGINES.includes(engine)) return json({ error: 'unknown engine', engines: ENGINES }, 400);
   if (!mode) return json({ error: "mode must be 'A' or 'B'" }, 400);
+  if (engine === 'perplexity' && mode === 'A') return json({ error: 'perplexity always searches the web: use mode B' }, 400);
   const qhash = await sha256(question);
   const qid = S.allowed.get(qhash);
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
-  if (!env.OPENAI_API_KEY) return json({ error: 'OPENAI_API_KEY not configured' }, 503);
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
-  if ((await used(env, STUDY)) >= S.max) return json({ error: 'study cap reached', study: STUDY, max_calls: S.max }, 429);
+  if ((await used(env, STUDY, engine)) >= capOf(S, engine)) return json({ error: 'study cap reached', study: STUDY, engine, max_calls: capOf(S, engine) }, 429);
 
-  const payload = { model: env.OPENAI_MODEL || 'gpt-5.6-terra', input: question };
-  if (mode === 'B') payload.tools = [{ type: 'web_search', user_location: LOCATION }];
-
+  const web = mode === 'B';
   const t0 = Date.now();
-  let out = { status: 'ERROR', model: null, response_id: null, usage: null, web_search_calls: 0, output_text: '', citations: [], error: null };
+  let out;
   try {
-    const ac = new AbortController();
-    const timer = setTimeout(() => ac.abort(), TIMEOUT_MS);
-    const r = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST', signal: ac.signal,
-      headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    clearTimeout(timer);
-    const data = await r.json().catch(() => null);
-    if (!r.ok || !data) {
-      out.error = `HTTP ${r.status}: ${JSON.stringify(data?.error || data || '').slice(0, 300)}`;
-    } else {
-      out.status = 'OK';
-      out.model = data.model || null;
-      out.response_id = data.id || null;
-      out.usage = data.usage || null;
-      const texts = [], cites = [];
-      for (const item of data.output || []) {
-        if (item.type === 'web_search_call') out.web_search_calls++;
-        if (item.type === 'message') for (const c of item.content || []) {
-          if (c.type === 'output_text') {
-            texts.push(c.text || '');
-            for (const a of c.annotations || []) if (a.type === 'url_citation') cites.push({ url: a.url, title: a.title || '' });
-          }
-        }
-      }
-      out.output_text = texts.join('\n');
-      out.citations = cites;
-    }
+    if (engine === 'chatgpt') out = await runChatGPT(env, question, web);
+    else if (engine === 'perplexity') out = await runPerplexity(env, question);
+    else if (engine === 'gemini') out = await runGemini(env, question, web);
+    else out = await runClaude(env, question, web);
   } catch (e) {
+    out = empty();
     out.error = e?.name === 'AbortError' ? `TIMEOUT after ${TIMEOUT_MS / 1000}s` : String(e?.message || e);
   }
   out.duration_ms = Date.now() - t0;
 
-  await env.AUDITDB.prepare(`INSERT INTO geo_probe_runs (created, study, question_id, question_sha256, mode, run, status, model, response_id, duration_ms, usage, web_search_calls, output_text, citations, error)
-    VALUES (datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .bind(STUDY, qid, qhash, mode, run, out.status, out.model, out.response_id, out.duration_ms, JSON.stringify(out.usage), out.web_search_calls, out.output_text, JSON.stringify(out.citations), out.error).run();
+  await env.AUDITDB.prepare(`INSERT INTO geo_probe_runs (created, study, question_id, question_sha256, mode, run, status, model, response_id, duration_ms, usage, web_search_calls, output_text, citations, error, engine)
+    VALUES (datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .bind(STUDY, qid, qhash, mode, run, out.status, out.model, out.response_id, out.duration_ms, JSON.stringify(out.usage), out.web_search_calls, out.output_text, JSON.stringify(out.citations), out.error, engine).run();
 
-  return json({ study: STUDY, question_id: qid, question_sha256: qhash, mode, run, ...out }, out.status === 'OK' ? 200 : 502);
+  return json({ study: STUDY, engine, question_id: qid, question_sha256: qhash, mode, run, ...out }, out.status === 'OK' ? 200 : 502);
 }
