@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.2 · 2026-12-14
+ * AI LENS™ — /api/geo-probe · v1.2.1 · 2026-12-14
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -17,10 +17,11 @@
  *   - the question is sent as-is: no system text, no added instructions.
  * Returns { status, engine, model, response_id, duration_ms, usage, web_search_calls, output_text, citations }.
  * Every call is stored in D1 (AUDITDB, table geo_probe_runs) as evidence. Hard cap per study and engine.
+ * v1.2.1 — a failed call returns HTTP 200 with status 'ERROR' and the error text (a 502 was replaced by Cloudflare's page).
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.2';
+const VERSION = '1.2.1';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -268,5 +269,5 @@ export async function onRequestPost({ request, env }) {
     VALUES (datetime('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .bind(STUDY, qid, qhash, mode, run, out.status, out.model, out.response_id, out.duration_ms, JSON.stringify(out.usage), out.web_search_calls, out.output_text, JSON.stringify(out.citations), out.error, engine).run();
 
-  return json({ study: STUDY, engine, question_id: qid, question_sha256: qhash, mode, run, ...out }, out.status === 'OK' ? 200 : 502);
+  return json({ study: STUDY, engine, question_id: qid, question_sha256: qhash, mode, run, ...out }, 200); // always 200: Cloudflare replaces 502 bodies with its own page, hiding the real error
 }
