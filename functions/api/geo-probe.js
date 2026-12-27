@@ -88,7 +88,7 @@ const ALLOWED_AIVENTURE = new Map([
 // study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
 const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
-  'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 440 } // 20 q x 5 runs x 2 modes = 200, BEFORE + AFTER = 400 + margin
+  'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 } // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
 };
 
 const enc = new TextEncoder();
