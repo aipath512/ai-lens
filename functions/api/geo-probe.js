@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.2.1 · 2026-12-14
+ * AI LENS™ — /api/geo-probe · v1.3.0 · 2026-12-27
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -18,14 +18,23 @@
  * Returns { status, engine, model, response_id, duration_ms, usage, web_search_calls, output_text, citations }.
  * Every call is stored in D1 (AUDITDB, table geo_probe_runs) as evidence. Hard cap per study and engine.
  * v1.2.1 — a failed call returns HTTP 200 with status 'ERROR' and the error text (a 502 was replaced by Cloudflare's page).
+ * v1.3.0 — study AIVENTURE-GOOGLE-2026-12: the same 20 frozen questions on google (classic results + AI Overview, one
+ *   observation), ai_mode and copilot, read through SerpApi (secret SERPAPI_KEY). ChatGPT data and caps are untouched.
+ *   - free quota only: the remaining searches are read before every call; the call is refused if too few are left or the plan is paid.
+ *   - a question already answered (engine + run) is refused, so repeated requests cannot burn the quota.
+ *   - AI Overview: present / absent / unknown. Unknown is stored as PARTIAL and may be repeated; it is never counted as absent.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
 const ENGINES = ['chatgpt', 'perplexity', 'gemini', 'claude'];
+const SERP_ENGINES = ['google', 'ai_mode', 'copilot'];
+const SERP_RUNS = 3;        // 20 q x 3 runs per engine
+const SERP_RESERVE = 4;     // searches always left unused in the free plan
+const SERP_COST = { google: 2, ai_mode: 1, copilot: 1 }; // worst case per question (AI Overview may need a second request)
 const OTHER_ENGINE_CAP = 200; // per study, per engine other than chatgpt: 20 q x 5 runs x 2 modes
 // ECBTAX: SHA-256 of each frozen question (intrebari_v1.json) → question id
 const ALLOWED_ECBTAX = new Map([
@@ -88,8 +97,10 @@ const ALLOWED_AIVENTURE = new Map([
 // study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
 const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
-  'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 } // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
+  'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
+  'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES }
 };
+const enginesOf = (S) => S.engines || ENGINES;
 
 const enc = new TextEncoder();
 async function sha256(t) {
@@ -217,14 +228,96 @@ async function runClaude(env, question, web) {
   return out;
 }
 
+// ---- Google Search, AI Overviews, AI Mode, Microsoft Copilot (through SerpApi) ----
+async function serpGet(env, path, params) {
+  const u = new URL('https://serpapi.com/' + path);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  u.searchParams.set('api_key', env.SERPAPI_KEY);
+  try {
+    const r = await timedFetch(u.toString(), {});
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data) return { error: `HTTP ${r.status}: ${String(data?.error || 'no JSON')}`.split(env.SERPAPI_KEY).join('***').slice(0, 300) };
+    if (data.search_metadata?.status === 'Error') return { error: String(data.error || 'search failed').slice(0, 300) };
+    return { data };
+  } catch (e) {
+    return { error: e?.name === 'AbortError' ? `TIMEOUT after ${TIMEOUT_MS / 1000}s` : 'network error' }; // never the message: it could hold the URL with the key
+  }
+}
+
+// Only these fields leave this function: the account answer also holds the e-mail and the key.
+async function serpQuota(env) {
+  if (!env.SERPAPI_KEY) return { configured: false };
+  const { data, error } = await serpGet(env, 'account.json', {});
+  if (error) return { configured: true, error };
+  return {
+    configured: true, free_plan: Number(data.plan_monthly_price) === 0,
+    per_month: data.searches_per_month ?? null, left: data.total_searches_left ?? null,
+    renews: data.plan_renewal_date ?? null, last_hour: data.last_hour_searches ?? null, per_hour: data.account_rate_limit_per_hour ?? null
+  };
+}
+function serpRefusal(q, engine) {
+  if (!q.configured) return 'SERPAPI_KEY not configured';
+  if (q.error) return `quota unknown, refusing to search: ${q.error}`;
+  if (!q.free_plan) return 'the plan is not free: refusing to spend money';
+  if (!Number.isFinite(q.left) || q.left < SERP_COST[engine] + SERP_RESERVE) return `free quota used up (left: ${q.left}, renews: ${q.renews})`;
+  return null;
+}
+
+function blocksText(blocks) {
+  const out = [];
+  const cell = (c) => (c && typeof c === 'object' ? c.snippet || c.text || '' : String(c ?? ''));
+  for (const b of blocks || []) {
+    const line = [b.title, b.snippet].filter((x) => typeof x === 'string' && x).join(' ');
+    if (line) out.push(line);
+    if (Array.isArray(b.table)) for (const row of b.table) out.push((Array.isArray(row) ? row : [row]).map(cell).join(' | '));
+    for (const k of ['list', 'text_blocks']) if (Array.isArray(b[k])) { const t = blocksText(b[k]); if (t) out.push(t); }
+  }
+  return out.join('\n');
+}
+const refs = (list) => (list || []).filter((x) => x.link).map((x) => ({ url: x.link, title: x.title || '', source: x.source || '' }));
+const PLACE = { location: 'Bucharest,Bucharest,Romania', gl: 'ro', hl: 'ro', no_cache: 'true' };
+
+async function runGoogle(env, question) {
+  const out = empty();
+  const a = await serpGet(env, 'search.json', { engine: 'google', google_domain: 'google.ro', q: question, ...PLACE });
+  if (a.error) { out.error = a.error; return out; }
+  let searches = 1, ov = a.data.ai_overview || null, state = ov ? 'present' : 'absent', note = null;
+  if (ov?.page_token && !ov.text_blocks) { // the token lives about a minute: ask at once
+    const b = await serpGet(env, 'search.json', { engine: 'google_ai_overview', page_token: ov.page_token, no_cache: 'true' });
+    searches++;
+    if (b.error) { state = 'unknown'; note = b.error; ov = null; } else ov = b.data.ai_overview || null;
+  }
+  if (state === 'present' && !blocksText(ov?.text_blocks)) { state = 'unknown'; note = String(ov?.error || 'AI Overview announced but returned without text').slice(0, 300); }
+  out.status = state === 'unknown' ? 'PARTIAL' : 'OK'; out.error = note;
+  out.model = 'google-search'; out.response_id = a.data.search_metadata?.id || null; out.web_search_calls = searches;
+  out.output_text = state === 'present' ? blocksText(ov.text_blocks) : '';
+  out.citations = state === 'present' ? refs(ov.references) : [];
+  out.usage = { searches, ai_overview: state, organic: (a.data.organic_results || []).map((x) => ({ position: x.position, url: x.link, title: x.title || '' })) };
+  return out;
+}
+
+async function runAnswerPage(env, question, engine) {
+  const out = empty();
+  const params = engine === 'ai_mode' ? { engine: 'google_ai_mode', q: question, ...PLACE } : { engine: 'bing_copilot', q: question, location: PLACE.location, no_cache: 'true' };
+  const { data, error } = await serpGet(env, 'search.json', params);
+  if (error) { out.error = error; return out; }
+  out.model = params.engine; out.response_id = data.search_metadata?.id || null; out.web_search_calls = 1;
+  out.output_text = blocksText(data.text_blocks) || data.reconstructed_markdown || '';
+  const linksOnly = !out.output_text && (data.quick_results || []).length > 0;
+  out.citations = refs(linksOnly ? data.quick_results : data.references);
+  out.usage = { searches: 1, answer: out.output_text ? 'text' : linksOnly ? 'links_only' : 'unknown' };
+  if (!out.output_text && !linksOnly) { out.status = 'PARTIAL'; out.error = String(data.error || 'empty answer').slice(0, 300); } else out.status = 'OK';
+  return out;
+}
+
 export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams.get('study');
   const describe = async (k, v) => {
     const per = {};
-    for (const e of ENGINES) per[e] = { calls_used: await used(env, k, e), max_calls: capOf(v, e) };
-    return { allowed_questions: v.allowed.size, calls_used: per.chatgpt.calls_used, max_calls: v.max, engines: per };
+    for (const e of enginesOf(v)) per[e] = { calls_used: await used(env, k, e), max_calls: capOf(v, e) };
+    return { allowed_questions: v.allowed.size, ...(per.chatgpt ? { calls_used: per.chatgpt.calls_used, max_calls: v.max } : {}), engines: per };
   };
-  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, ...(await describe(q, STUDIES[q])) });
+  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, ...(await describe(q, STUDIES[q])), ...(STUDIES[q].engines ? { free_quota: await serpQuota(env) } : {}) });
   const all = {};
   for (const [k, v] of Object.entries(STUDIES)) all[k] = await describe(k, v);
   const d = all[DEFAULT_STUDY];
@@ -242,20 +335,32 @@ export async function onRequestPost({ request, env }) {
   const STUDY = body.study == null ? DEFAULT_STUDY : String(body.study);
   const S = STUDIES[STUDY];
   if (!S) return json({ error: 'unknown study', studies: Object.keys(STUDIES) }, 400);
-  if (!ENGINES.includes(engine)) return json({ error: 'unknown engine', engines: ENGINES }, 400);
+  if (!enginesOf(S).includes(engine)) return json({ error: 'unknown engine for this study', engines: enginesOf(S) }, 400);
+  const serp = SERP_ENGINES.includes(engine);
   if (!mode) return json({ error: "mode must be 'A' or 'B'" }, 400);
   if (engine === 'perplexity' && mode === 'A') return json({ error: 'perplexity always searches the web: use mode B' }, 400);
+  if (serp && mode !== 'B') return json({ error: 'this engine always searches the web: use mode B' }, 400);
+  if (serp && !(run >= 1 && run <= SERP_RUNS)) return json({ error: `run must be 1..${SERP_RUNS}` }, 400);
   const qhash = await sha256(question);
   const qid = S.allowed.get(qhash);
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
   if ((await used(env, STUDY, engine)) >= capOf(S, engine)) return json({ error: 'study cap reached', study: STUDY, engine, max_calls: capOf(S, engine) }, 429);
 
+  if (serp) {
+    const done = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
+    if (done) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
+    const stop = serpRefusal(await serpQuota(env), engine);
+    if (stop) return json({ error: stop, study: STUDY, engine }, 429);
+  }
+
   const web = mode === 'B';
   const t0 = Date.now();
   let out;
   try {
-    if (engine === 'chatgpt') out = await runChatGPT(env, question, web);
+    if (engine === 'google') out = await runGoogle(env, question);
+    else if (serp) out = await runAnswerPage(env, question, engine);
+    else if (engine === 'chatgpt') out = await runChatGPT(env, question, web);
     else if (engine === 'perplexity') out = await runPerplexity(env, question);
     else if (engine === 'gemini') out = await runGemini(env, question, web);
     else out = await runClaude(env, question, web);
