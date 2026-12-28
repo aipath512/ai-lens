@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.3.0 · 2026-12-27
+ * AI LENS™ — /api/geo-probe · v1.4.0 · 2026-12-28
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -23,10 +23,12 @@
  *   - free quota only: the remaining searches are read before every call; the call is refused if too few are left or the plan is paid.
  *   - a question already answered (engine + run) is refused, so repeated requests cannot burn the quota.
  *   - AI Overview: present / absent / unknown. Unknown is stored as PARTIAL and may be repeated; it is never counted as absent.
+ * v1.4.0 — study AIVENTURE-A15-2026-12: question A15 (10 runs) + control K16 (3 runs) per engine and stage.
+ *   run 1..10 = T0, 11..20 = T+7, 21..30 = T+30 (control: 1..3, 11..13, 21..23). A run already OK is refused. Mode B only.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -98,6 +100,7 @@ const ALLOWED_AIVENTURE = new Map([
 const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
+  'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES }
 };
 const enginesOf = (S) => S.engines || ENGINES;
@@ -126,7 +129,7 @@ async function used(env, study, engine = 'chatgpt') {
   const r = await st.first();
   return r ? r.n : 0;
 }
-const capOf = (S, engine) => (engine === 'chatgpt' ? S.max : OTHER_ENGINE_CAP);
+const capOf = (S, engine) => (engine === 'chatgpt' ? S.max : S.engineMax || OTHER_ENGINE_CAP);
 
 async function timedFetch(url, init) {
   const ac = new AbortController();
@@ -346,6 +349,13 @@ export async function onRequestPost({ request, env }) {
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
   if ((await used(env, STUDY, engine)) >= capOf(S, engine)) return json({ error: 'study cap reached', study: STUDY, engine, max_calls: capOf(S, engine) }, 429);
+
+  if (S.perStage) {
+    if (mode !== 'B') return json({ error: 'this study uses mode B only' }, 400);
+    if (!(run >= 1 && run <= 30 && ((run - 1) % 10) < S.perStage[qid])) return json({ error: 'run outside the protocol', question_id: qid }, 400);
+    const ok = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
+    if (ok) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
+  }
 
   if (serp) {
     const done = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
