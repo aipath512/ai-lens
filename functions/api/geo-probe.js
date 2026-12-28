@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.4.0 · 2026-12-28
+ * AI LENS™ — /api/geo-probe · v1.5.0 · 2026-12-28
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -25,10 +25,11 @@
  *   - AI Overview: present / absent / unknown. Unknown is stored as PARTIAL and may be repeated; it is never counted as absent.
  * v1.4.0 — study AIVENTURE-A15-2026-12: question A15 (10 runs) + control K16 (3 runs) per engine and stage.
  *   run 1..10 = T0, 11..20 = T+7, 21..30 = T+30 (control: 1..3, 11..13, 21..23). A run already OK is refused. Mode B only.
+ * v1.5.0 — study AIVENTURE-AMPRENTA-2026-12: A09, A10, A14 (questions without a matching page), 10 runs per stage; run 1..10 = T0, 21..30 = T+30.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -101,6 +102,7 @@ const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
+  'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES }
 };
 const enginesOf = (S) => S.engines || ENGINES;
