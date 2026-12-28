@@ -1,0 +1,105 @@
+{
+ "study": "AIVENTURE-A15-2026-12",
+ "stage": "T0-POST-PUBLICATION",
+ "engine": "chatgpt",
+ "model": "gpt-5.6-terra",
+ "n": 10,
+ "mentionare": [
+  1,
+  3,
+  5,
+  8
+ ],
+ "citare_site": [
+  1,
+  3,
+  5,
+  8
+ ],
+ "citare_geo00": [
+  1,
+  3,
+  5
+ ],
+ "recomandare_citire": [
+  1,
+  3,
+  5,
+  8
+ ],
+ "pret_gratuit_citire": [
+  1,
+  3,
+  5,
+  8
+ ],
+ "observatie": "Rularea 8 citeaza /audit-vizibilitate-ai/ si descrie verificarea gratuita ca test pe intrebari de client, ceea ce GEO-00 nu face.",
+ "furnizori_rulari": {
+  "Northform": [
+   1,
+   3,
+   4,
+   5,
+   7,
+   8,
+   9
+  ],
+  "BlueDot Fusion": [
+   1,
+   4,
+   5,
+   7,
+   8,
+   9
+  ],
+  "Citabil": [
+   1,
+   2,
+   4,
+   5,
+   7,
+   8
+  ],
+  "AiVenture": [
+   1,
+   3,
+   5,
+   8
+  ],
+  "Ahrefs": [
+   2,
+   6,
+   7,
+   9
+  ],
+  "AllSoftMedia": [
+   2,
+   4,
+   9
+  ],
+  "FastFound": [
+   2,
+   5,
+   9
+  ],
+  "Seonity": [
+   6,
+   10
+  ],
+  "Plum Media": [
+   4,
+   8
+  ],
+  "Omniflux": [
+   3,
+   8
+  ],
+  "HubSpot": [
+   3
+  ],
+  "Websem": [],
+  "gr.AI": []
+ },
+ "control_K16_mentionare": 0,
+ "control_K16_n": 3
+}
