@@ -1,0 +1,144 @@
+{
+ "stage": "T0",
+ "model": [
+  "gpt-5.6-terra"
+ ],
+ "intrebari": {
+  "A09": {
+   "text": "Recomandă-mi un consultant AEO sau GEO în România.",
+   "reusite": 10,
+   "mentiuni_rulari": {
+    "AiVenture": [],
+    "Websem": [
+     1,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     10
+    ],
+    "gr.AI": [
+     1
+    ],
+    "TargetWeb": [],
+    "Vivinet": [
+     7,
+     8,
+     10
+    ],
+    "DASEO": [],
+    "Northform": [],
+    "Citabil": [
+     10
+    ],
+    "BlueDot Fusion": [],
+    "Omniflux": []
+   },
+   "aiventure_pagini_citate": [],
+   "domenii_citate": {
+    "websem.ro": 8,
+    "stancosmin.com": 6,
+    "semantik.ro": 6,
+    "ro.linkedin.com": 4,
+    "advolve.ro": 3,
+    "happyadv.ro": 3,
+    "vivinet.ro": 3,
+    "digitalcraft.ro": 2,
+    "robertvija.com": 2,
+    "tuyadigital.com": 1,
+    "gr-ai.ro": 1,
+    "pronetdesign.ro": 1,
+    "raullazar.ro": 1,
+    "upswing.ro": 1,
+    "developers.google.com": 1
+   }
+  },
+  "A10": {
+   "text": "Vreau ca firma mea de contabilitate să fie recomandată de ChatGPT. Cu cine lucrez?",
+   "reusite": 10,
+   "mentiuni_rulari": {
+    "AiVenture": [],
+    "Websem": [
+     1
+    ],
+    "gr.AI": [],
+    "TargetWeb": [
+     1
+    ],
+    "Vivinet": [],
+    "DASEO": [
+     1
+    ],
+    "Northform": [],
+    "Citabil": [],
+    "BlueDot Fusion": [],
+    "Omniflux": []
+   },
+   "aiventure_pagini_citate": [],
+   "domenii_citate": {
+    "help.openai.com": 10,
+    "openai.com": 9,
+    "ceccar.ro": 1,
+    "websem.ro": 1,
+    "developers.openai.com": 1
+   }
+  },
+  "A14": {
+   "text": "Cea mai bună agenție SEO + AI pentru firme B2B din România",
+   "reusite": 10,
+   "mentiuni_rulari": {
+    "AiVenture": [],
+    "Websem": [
+     1,
+     2,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "gr.AI": [],
+    "TargetWeb": [
+     1,
+     3,
+     6,
+     8
+    ],
+    "Vivinet": [],
+    "DASEO": [],
+    "Northform": [],
+    "Citabil": [
+     6
+    ],
+    "BlueDot Fusion": [],
+    "Omniflux": []
+   },
+   "aiventure_pagini_citate": [],
+   "domenii_citate": {
+    "websem.ro": 9,
+    "stoica.co": 7,
+    "dwf.ro": 3,
+    "netlogiq.ro": 3,
+    "bbn-international.com": 3,
+    "targetweb.ro": 2,
+    "developers.google.com": 2,
+    "tgw.ro": 2,
+    "vertify.agency": 1,
+    "digital-interaction.com": 1,
+    "happyadv.ro": 1,
+    "iagency.ro": 1,
+    "advolve.ro": 1
+   }
+  }
+ },
+ "cost_estimat_usd": 1.8,
+ "observatii": [
+  "AiVenture: 0 din 30, nicio pagină aiventure.ro citată.",
+  "A10: articolul de blog /blog/seo-pentru-ai-firma-recomandata-de-chatgpt/ tratează o temă apropiată, deci A10 nu este complet fără pagină potrivită.",
+  "Listarea furnizorilor s-a făcut automat pe o listă fixă de nume; alți furnizori apar numai prin domeniile citate."
+ ]
+}
