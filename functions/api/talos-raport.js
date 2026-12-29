@@ -1,5 +1,5 @@
 /**
- * AiVenture Talos — /api/talos-raport · v1.1.0 · 2026-12-29
+ * AiVenture Talos — /api/talos-raport · v1.1.1 · 2026-12-29
  * E-mailul zilnic al lui Talos: ce a găsit azi robotul (studiul AIVENTURE-ROBOT-GOOGLE din geo_probe_runs).
  *
  * POST (fără conținut) → compune raportul NUMAI din datele salvate azi și îl trimite la adresa fixă de mai jos.
@@ -7,9 +7,10 @@
  * GET → aceleași cifre, fără să trimită nimic.
  * v1.1.0 — Top 10: site-urile citate cel mai des de AI în ultimele 30 de zile, la întrebările fără brand despre furnizori
  *   (robotul + studiile ChatGPT deja măsurate), cu locul aiventure.ro și mișcarea față de topul de ieri.
+ * v1.1.1 — topul pornește din 27 dec 2026: t0 (1 dec) ar fi ieșit din fereastră pe 31 dec și ar fi arătat o urcare falsă.
  * Trimiterea: Worker-ul aiventure-email, prin legătura internă EMAIL (wrangler.toml).
  */
-const VERSIUNE = '1.1.0';
+const VERSIUNE = '1.1.1';
 const STUDIU = 'AIVENTURE-ROBOT-GOOGLE';
 const CATRE = 'aipath512@gmail.com';
 const MAX_PE_ZI = 4;
@@ -48,6 +49,7 @@ function interpreteaza(r) {
 
 // ---- Top 10 ----
 const TOP_ZILE = 30;
+const TOP_START = 20261227;
 const TOP_INTREBARI = ['A01', 'A02', 'A03', 'A06', 'A08', 'A09', 'A14', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6']; // cele care cer un furnizor
 const TOP_GRUPE = [['ChatGPT', ['chatgpt'], 1], ['AI-ul din Google', ['google', 'ai_mode'], 5]];              // nume, motoare, minimum de răspunsuri
 const NU_SUNT_FIRME = /(^|\.)(google|openai|linkedin|facebook|instagram|youtube|tiktok|reddit|medium|wikipedia|clutch|microsoft|bing|schema|github|x|twitter)\.(com|org|co|ro)$/;
@@ -74,13 +76,13 @@ async function topuri(env, run) {
   ).all();
   const azi_ = ziua(run);
   return TOP_GRUPE.map(([nume, motoare, minim]) => {
-    const pana = (z) => clasament(results.filter((r) => motoare.includes(r.motor) && ziua(r.zi) <= z && ziua(r.zi) > z - TOP_ZILE));
+    const pana = (z) => clasament(results.filter((r) => motoare.includes(r.motor) && ziua(r.zi) <= z && ziua(r.zi) > z - TOP_ZILE && r.zi >= TOP_START));
     const acum = pana(azi_), ieri = pana(azi_ - 1);
     if (acum.total < minim) return null;
     const cu = (r) => { const v = ieri.lista.find((q) => q.site === r.site); return { ...r, miscare: !ieri.total ? null : v ? v.loc - r.loc : 'nou' }; };
     const top = acum.lista.filter((r) => r.loc <= 10).slice(0, 12).map(cu);
     const noi = acum.lista.find((r) => r.site === 'aiventure.ro');
-    return { nume, raspunsuri: acum.total, top, aiventure: noi ? cu(noi) : null };
+    return { nume, de_la: azi_ - TOP_ZILE < ziua(TOP_START) ? TOP_START : null, raspunsuri: acum.total, top, aiventure: noi ? cu(noi) : null };
   }).filter(Boolean);
 }
 const miscare = (m) => (m === 'nou' ? 'nou' : m > 0 ? `▲ ${m}` : m < 0 ? `▼ ${-m}` : m === 0 ? '=' : '');
@@ -152,7 +154,7 @@ function compune(d) {
   }
   const s = d.situatie, nr = (t) => s.filter((q) => q.stare === t).length;
   const total = `Cele 6 întrebări, la ultima citire: apare la ${nr('apare')}, lipsește la ${nr('lipseste')}, neverificate sau fără firme ${nr('neverificata')}.`;
-  const topTitlu = (t) => `Top 10 în ${t.nume}, ultimele ${TOP_ZILE} de zile`;
+  const topTitlu = (t) => `Top 10 în ${t.nume}, ${t.de_la ? `din ${dataRo(t.de_la)}` : `ultimele ${TOP_ZILE} de zile`}`;
   const topFraza = (t) => (t.aiventure ? `AiVenture este pe locul ${t.aiventure.loc}` + (typeof t.aiventure.miscare === 'number' && t.aiventure.miscare ? (t.aiventure.miscare > 0 ? `, a urcat ${t.aiventure.miscare}` : `, a coborât ${-t.aiventure.miscare}`) + ' față de ieri' : '') + '.' : 'AiVenture nu este încă în clasament.') + ` Câte răspunsuri, din ${t.raspunsuri}, au citat fiecare site:`;
   const topRand = (t) => (t.aiventure && !t.top.some((r) => r.site === 'aiventure.ro') ? [...t.top, t.aiventure] : t.top);
   const topText = d.top.flatMap((t) => [topTitlu(t), topFraza(t), ...topRand(t).map((r) => `${r.loc}. ${r.site}: ${r.de} ${miscare(r.miscare)}`.trim()), '']);
