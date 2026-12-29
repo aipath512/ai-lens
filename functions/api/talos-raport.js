@@ -1,5 +1,5 @@
 /**
- * AiVenture Talos — /api/talos-raport · v1.1.1 · 2026-12-29
+ * AiVenture Talos — /api/talos-raport · v1.2.0 · 2026-12-29
  * E-mailul zilnic al lui Talos: ce a găsit azi robotul (studiul AIVENTURE-ROBOT-GOOGLE din geo_probe_runs).
  *
  * POST (fără conținut) → compune raportul NUMAI din datele salvate azi și îl trimite la adresa fixă de mai jos.
@@ -8,9 +8,12 @@
  * v1.1.0 — Top 10: site-urile citate cel mai des de AI în ultimele 30 de zile, la întrebările fără brand despre furnizori
  *   (robotul + studiile ChatGPT deja măsurate), cu locul aiventure.ro și mișcarea față de topul de ieri.
  * v1.1.1 — topul pornește din 27 dec 2026: t0 (1 dec) ar fi ieșit din fereastră pe 31 dec și ar fi arătat o urcare falsă.
+ * v1.2.0 — topul se calculează numai din măsurători complete: aceleași 15 întrebări, câte 3 răspunsuri, deci fiecare întrebare cântărește egal.
+ *   Mișcarea se socotește față de măsurătoarea completă anterioară, nu față de „ieri”. Înainte, două întrebări repetate de 13 ori trăgeau topul.
+ *   Nou: câmpul `alerte` (a apărut, a dispărut, depășit), citit de botul Telegram aiventure-telegram-control.
  * Trimiterea: Worker-ul aiventure-email, prin legătura internă EMAIL (wrangler.toml).
  */
-const VERSIUNE = '1.1.1';
+const VERSIUNE = '1.2.0';
 const STUDIU = 'AIVENTURE-ROBOT-GOOGLE';
 const CATRE = 'aipath512@gmail.com';
 const MAX_PE_ZI = 4;
@@ -48,44 +51,70 @@ function interpreteaza(r) {
 }
 
 // ---- Top 10 ----
-const TOP_ZILE = 30;
-const TOP_START = 20261227;
-const TOP_INTREBARI = ['A01', 'A02', 'A03', 'A06', 'A08', 'A09', 'A14', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6']; // cele care cer un furnizor
-const TOP_GRUPE = [['ChatGPT', ['chatgpt'], 1], ['AI-ul din Google', ['google', 'ai_mode'], 5]];              // nume, motoare, minimum de răspunsuri
+const TOP_STUDIU = 'AIVENTURE-GEO-2026-12';
+const TOP_INTREBARI = Array.from({ length: 15 }, (_, i) => `A${String(i + 1).padStart(2, '0')}`); // întrebările vizate, înghețate la 1 dec 2026
+const TOP_RULARI = 3;
+const TOP_MOTOARE = { chatgpt: 'ChatGPT', perplexity: 'Perplexity', gemini: 'Gemini', claude: 'Claude' };
+const TOP_ALERTE_DUPA = 20261227; // măsurătorile până la această dată sunt deja cunoscute: nu dau alertă
 const NU_SUNT_FIRME = /(^|\.)(google|openai|linkedin|facebook|instagram|youtube|tiktok|reddit|medium|wikipedia|clutch|microsoft|bing|schema|github|x|twitter)\.(com|org|co|ro)$/;
 const domeniu = (h) => { const p = h.split('.'); return p.slice(p.length > 2 && /^(co|com|org)$/.test(p[p.length - 2]) ? -3 : -2).join('.'); };
 
+const locul = (c) => { const h = gazda(c.url); return /(^|\.)vertexaisearch\.cloud\.google\.com$/.test(h) ? String(c.domain || c.title || '').toLowerCase().replace(/^www\./, '') : h; }; // Gemini dă linkuri intermediare
+
 function clasament(randuri) {
   const n = {};
-  let total = 0;
-  for (const r of randuri) {
-    const s = new Set(citeste(r.citations, []).map((c) => gazda(c.url)).filter((h) => h && !NU_SUNT_FIRME.test(h)).map(domeniu));
-    if (!s.size) continue;   // răspuns care nu a trimis la nicio firmă
-    total++;
-    for (const h of s) n[h] = (n[h] || 0) + 1;
-  }
+  for (const r of randuri) for (const h of new Set(citeste(r.citations, []).map(locul).filter((h) => /^[^\s/]+\.[a-z]{2,}$/.test(h) && !NU_SUNT_FIRME.test(h)).map(domeniu))) n[h] = (n[h] || 0) + 1;
   const l = Object.entries(n).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return { total, lista: l.map(([site, de]) => ({ loc: 1 + l.filter((v) => v[1] > de).length, site, de })) };
+  return l.map(([site, de]) => ({ loc: 1 + l.filter((v) => v[1] > de).length, site, de }));
 }
 
-async function topuri(env, run) {
-  const { results } = await env.AUDITDB.prepare(
-    `SELECT CAST(strftime('%Y%m%d', created) AS INTEGER) AS zi, COALESCE(engine, 'chatgpt') AS motor, citations FROM geo_probe_runs
-     WHERE status = 'OK' AND mode = 'B' AND study IN ('AIVENTURE-GEO-2026-12', 'AIVENTURE-AMPRENTA-2026-12', '${STUDIU}')
-       AND question_id IN (${TOP_INTREBARI.map((q) => `'${q}'`).join(', ')}) AND created >= datetime('now', '-${TOP_ZILE + 3} days')`
-  ).all();
-  const azi_ = ziua(run);
-  return TOP_GRUPE.map(([nume, motoare, minim]) => {
-    const pana = (z) => clasament(results.filter((r) => motoare.includes(r.motor) && ziua(r.zi) <= z && ziua(r.zi) > z - TOP_ZILE && r.zi >= TOP_START));
-    const acum = pana(azi_), ieri = pana(azi_ - 1);
-    if (acum.total < minim) return null;
-    const cu = (r) => { const v = ieri.lista.find((q) => q.site === r.site); return { ...r, miscare: !ieri.total ? null : v ? v.loc - r.loc : 'nou' }; };
-    const top = acum.lista.filter((r) => r.loc <= 10).slice(0, 12).map(cu);
-    const noi = acum.lista.find((r) => r.site === 'aiventure.ro');
-    return { nume, de_la: azi_ - TOP_ZILE < ziua(TOP_START) ? TOP_START : null, raspunsuri: acum.total, top, aiventure: noi ? cu(noi) : null };
+// Rândurile unui motor, în ordinea timpului → măsurătorile complete. O pauză de peste 2 zile începe o măsurătoare nouă.
+function masuratori(randuri) {
+  const grupe = [];
+  for (const r of randuri) {
+    const g = grupe[grupe.length - 1];
+    if (!g || ziua(r.zi) - ziua(g[g.length - 1].zi) > 2) grupe.push([r]); else g.push(r);
+  }
+  return grupe.map((g) => {
+    const alese = TOP_INTREBARI.map((q) => g.filter((r) => r.question_id === q).slice(-TOP_RULARI));
+    return alese.every((x) => x.length === TOP_RULARI) ? { zi: g[g.length - 1].zi, lista: clasament(alese.flat()) } : null;
   }).filter(Boolean);
 }
-const miscare = (m) => (m === 'nou' ? 'nou' : m > 0 ? `▲ ${m}` : m < 0 ? `▼ ${-m}` : m === 0 ? '=' : '');
+
+async function topuri(env) {
+  const { results } = await env.AUDITDB.prepare(
+    `SELECT CAST(strftime('%Y%m%d', created) AS INTEGER) AS zi, COALESCE(engine, 'chatgpt') AS motor, question_id, citations FROM geo_probe_runs
+     WHERE study = ? AND status = 'OK' AND mode = 'B' AND question_id LIKE 'A%' ORDER BY id`
+  ).bind(TOP_STUDIU).all();
+  return Object.entries(TOP_MOTOARE).map(([motor, nume]) => {
+    const m = masuratori(results.filter((r) => r.motor === motor)), acum = m[m.length - 1], inainte = m[m.length - 2];
+    if (!acum) return null;
+    const cu = (r) => { const v = inainte?.lista.find((q) => q.site === r.site); return { ...r, inainte: inainte ? v?.de || 0 : null, miscare: !inainte ? null : v ? v.loc - r.loc : 'nou' }; };
+    const noi = acum.lista.find((r) => r.site === 'aiventure.ro'), noiInainte = inainte?.lista.find((r) => r.site === 'aiventure.ro');
+    const depasit_de = noi && noiInainte ? acum.lista.filter((r) => r.loc < noi.loc && !(inainte.lista.find((q) => q.site === r.site)?.loc < noiInainte.loc)).map((r) => r.site) : [];
+    return { nume, motor, masurat: acum.zi, fata_de: inainte ? inainte.zi : null, intrebari: TOP_INTREBARI.length, raspunsuri: TOP_INTREBARI.length * TOP_RULARI, top: acum.lista.filter((r) => r.loc <= 10).slice(0, 12).map(cu), aiventure: noi ? cu(noi) : null, depasit_de };
+  }).filter(Boolean);
+}
+
+// Ce merită un mesaj pe telefon: numai schimbările. `cheie` este unică, ca botul să nu trimită același lucru de două ori.
+function alerteDin(run, randuri, top) {
+  const a = [];
+  for (const r of randuri) {
+    const pune = (fel, semn, ce, unde) => a.push({ cheie: `${run}|${r.motor}|${r.id}|${fel}`, text: `${semn} Talos: ${ce} ${unde}.\n„${r.intrebare}”` + (fel.startsWith('disparut') && r.surse.length ? `\nApar în schimb: ${r.surse.slice(0, 4).join(', ')}` : '') });
+    if (r.disparut) pune(`disparut${r.disparut}`, '🔴', r.disparut === 2 ? 'ați dispărut (confirmat la a doua verificare) din' : 'este posibil să fi dispărut din', r.loc);
+    if (r.disparut_google) pune(`disparut_google${r.disparut_google}`, '🔴', r.disparut_google === 2 ? 'ați dispărut (confirmat la a doua verificare) din' : 'este posibil să fi dispărut din', 'lista Google');
+    if (r.aparut) pune('aparut', '🟢', 'ați apărut în', r.loc);
+    if (r.aparut_google) pune('aparut_google', '🟢', 'ați apărut în', 'lista Google');
+  }
+  for (const t of top) {
+    if (t.masurat <= TOP_ALERTE_DUPA || !t.fata_de) continue;
+    const m = t.aiventure?.miscare;
+    if (t.aiventure && !(typeof m === 'number' && m !== 0)) continue;
+    a.push({ cheie: `top|${t.motor}|${t.masurat}`, text: !t.aiventure ? `🔴 Talos: AiVenture nu mai este în clasamentul ${t.nume}.` : `${m > 0 ? '🟢' : '🔴'} Talos: în ${t.nume} ați ${m > 0 ? 'urcat' : 'coborât'} pe locul ${t.aiventure.loc}, față de ${dataRo(t.fata_de)}.` + (t.depasit_de.length ? `\nV-au depășit: ${t.depasit_de.slice(0, 4).join(', ')}` : '') });
+  }
+  return a;
+}
+const miscare = (r) => (r.inainte == null ? '' : r.de > r.inainte ? `▲ de la ${r.inainte}` : r.de < r.inainte ? `▼ de la ${r.inainte}` : '=');
 
 async function raport(env) {
   const run = azi(), deAzi = intrebariDeAzi(run);
@@ -104,6 +133,8 @@ async function raport(env) {
     if (prezent(v[1])) return 1;
     return v[2] && prezent(v[2]) ? 2 : 0;
   };
+  // a apărut: azi apare, la citirea valabilă dinainte lipsea
+  const aparut = (l, prezent, absent) => { const v = l.filter((x) => prezent(x) || absent(x)); return v[0]?.run === run && prezent(v[0]) && !!v[1] && absent(v[1]); };
   const randuri = [];
   for (const q of deAzi) for (const e of Object.keys(LOCURI)) {
     const l = istoric[`${e}|${q}`] || [];
@@ -111,7 +142,8 @@ async function raport(env) {
     randuri.push({
       intrebare: INTREBARI[q], id: q, loc: LOCURI[e], motor: e, stare: c ? c.stare : 'neverificat', surse: c ? c.surse : [],
       disparut: disparut(l, (x) => x.stare === 'apare', (x) => x.stare === 'lipseste'),
-      ...(e === 'google' && c ? { loc_google: c.loc_google, rezultate_google: c.rezultate_google, disparut_google: disparut(l, (x) => x.loc_google != null, (x) => x.rezultate_google > 0 && x.loc_google == null) } : {})
+      aparut: aparut(l, (x) => x.stare === 'apare', (x) => x.stare === 'lipseste'),
+      ...(e === 'google' && c ? { loc_google: c.loc_google, rezultate_google: c.rezultate_google, disparut_google: disparut(l, (x) => x.loc_google != null, (x) => x.rezultate_google > 0 && x.loc_google == null), aparut_google: aparut(l, (x) => x.loc_google != null, (x) => x.rezultate_google > 0 && x.loc_google == null) } : {})
     });
   }
   const numarate = randuri.filter((r) => ['apare', 'lipseste'].includes(r.stare));
@@ -123,8 +155,8 @@ async function raport(env) {
     return { id: q, intrebare: INTREBARI[q], stare: !c.length ? 'neverificata' : c.some((v) => v.stare === 'apare') ? 'apare' : 'lipseste' };
   });
   let top = [];
-  try { top = await topuri(env, run); } catch (e) { console.error('Talos: topul nu s-a putut calcula', String(e?.message || e)); }   // e-mailul pleacă și fără top
-  return { run, stare: semn, apare: x, din: y, randuri, situatie, top, google_configurat: !!env.SERPAPI_KEY, masurat: randuri.some((r) => r.stare !== 'neverificat') };
+  try { top = await topuri(env); } catch (e) { console.error('Talos: topul nu s-a putut calcula', String(e?.message || e)); }   // e-mailul pleacă și fără top
+  return { run, stare: semn, apare: x, din: y, randuri, situatie, top, alerte: alerteDin(run, randuri, top), google_configurat: !!env.SERPAPI_KEY, masurat: randuri.some((r) => r.stare !== 'neverificat') };
 }
 
 function compune(d) {
@@ -154,11 +186,11 @@ function compune(d) {
   }
   const s = d.situatie, nr = (t) => s.filter((q) => q.stare === t).length;
   const total = `Cele 6 întrebări, la ultima citire: apare la ${nr('apare')}, lipsește la ${nr('lipseste')}, neverificate sau fără firme ${nr('neverificata')}.`;
-  const topTitlu = (t) => `Top 10 în ${t.nume}, ${t.de_la ? `din ${dataRo(t.de_la)}` : `ultimele ${TOP_ZILE} de zile`}`;
-  const topFraza = (t) => (t.aiventure ? `AiVenture este pe locul ${t.aiventure.loc}` + (typeof t.aiventure.miscare === 'number' && t.aiventure.miscare ? (t.aiventure.miscare > 0 ? `, a urcat ${t.aiventure.miscare}` : `, a coborât ${-t.aiventure.miscare}`) + ' față de ieri' : '') + '.' : 'AiVenture nu este încă în clasament.') + ` Câte răspunsuri, din ${t.raspunsuri}, au citat fiecare site:`;
+  const topTitlu = (t) => `Top 10 în ${t.nume}, măsurat la ${dataRo(t.masurat)}`;
+  const topFraza = (t) => (t.aiventure ? `AiVenture este pe locul ${t.aiventure.loc}` + (t.aiventure.inainte != null ? `: ${t.aiventure.de} răspunsuri, față de ${t.aiventure.inainte} la ${dataRo(t.fata_de)}` : '') + '.' : 'AiVenture nu este încă în clasament.') + ` Câte răspunsuri, din ${t.raspunsuri} (${t.intrebari} întrebări, de câte ${TOP_RULARI} ori), au citat fiecare site:`;
   const topRand = (t) => (t.aiventure && !t.top.some((r) => r.site === 'aiventure.ro') ? [...t.top, t.aiventure] : t.top);
-  const topText = d.top.flatMap((t) => [topTitlu(t), topFraza(t), ...topRand(t).map((r) => `${r.loc}. ${r.site}: ${r.de} ${miscare(r.miscare)}`.trim()), '']);
-  const topHtml = d.top.map((t) => `<p style="margin:22px 0 4px;font-size:18px;font-weight:bold">${esc(topTitlu(t))}</p><p style="margin:0 0 8px">${esc(topFraza(t))}</p><table style="width:100%;border-collapse:collapse;font-size:15px">${topRand(t).map((r) => { const n = r.site === 'aiventure.ro', c = 'padding:7px 6px;border-bottom:1px solid #e3e8ec'; return `<tr${n ? ' style="background:#fff6dd;font-weight:bold"' : ''}><td style="${c};width:28px">${r.loc}</td><td style="${c}">${esc(r.site)}</td><td style="${c};text-align:right">${r.de}</td><td style="${c};text-align:right;width:48px;white-space:nowrap;color:${r.miscare < 0 ? '#c62828' : r.miscare > 0 || r.miscare === 'nou' ? '#2e7d32' : '#5b6b78'}">${miscare(r.miscare)}</td></tr>`; }).join('')}</table>`).join('') + (d.top.length ? '<p style="margin:8px 0 0;color:#5b6b78;font-size:13px">▲ a urcat, ▼ a coborât, = la fel ca ieri. Citat înseamnă folosit ca sursă, nu neapărat recomandat.</p>' : '');
+  const topText = d.top.flatMap((t) => [topTitlu(t), topFraza(t), ...topRand(t).map((r) => `${r.loc}. ${r.site}: ${r.de} ${miscare(r)}`.trim()), '']);
+  const topHtml = d.top.map((t) => `<p style="margin:22px 0 4px;font-size:18px;font-weight:bold">${esc(topTitlu(t))}</p><p style="margin:0 0 8px">${esc(topFraza(t))}</p><table style="width:100%;border-collapse:collapse;font-size:15px">${topRand(t).map((r) => { const n = r.site === 'aiventure.ro', c = 'padding:7px 6px;border-bottom:1px solid #e3e8ec'; return `<tr${n ? ' style="background:#fff6dd;font-weight:bold"' : ''}><td style="${c};width:28px">${r.loc}</td><td style="${c}">${esc(r.site)}</td><td style="${c};text-align:right">${r.de}</td><td style="${c};text-align:right;white-space:nowrap;color:${r.de < r.inainte ? '#c62828' : r.de > r.inainte && r.inainte != null ? '#2e7d32' : '#5b6b78'}">${miscare(r)}</td></tr>`; }).join('')}</table>`).join('') + (d.top.length ? '<p style="margin:8px 0 0;color:#5b6b78;font-size:13px">▲ mai multe răspunsuri, ▼ mai puține, = la fel ca la măsurătoarea dinainte. Clasamentul se schimbă numai la o măsurătoare completă nouă. Citat înseamnă folosit ca sursă, nu neapărat recomandat.</p>' : '');
   const nota = d.google_configurat ? '' : 'Google nu este verificat încă: lipsește cheia SerpApi. Scrieți în conversația cu Claude „cont făcut”.';
   const subiect = `${cap[0]} Talos: ${cap[1]}, ${dataRo(d.run)}`;
   const text = [cap[3], '', ...linii.flatMap(([q, l]) => [`„${q}”`, ...l.map(([a, b]) => `- ${a}: ${b}`), '']), total, '', ...topText, nota, '', 'AiVenture Talos · AiVenture S.R.L., București'].filter((v, i, a) => v || a[i - 1]).join('\n');
