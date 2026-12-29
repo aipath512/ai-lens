@@ -7,3 +7,8 @@ pages_build_output_dir = "."
 binding = "AUDITDB"
 database_name = "aiventure-wao"
 database_id = "81d5bfde-6e3c-4fc2-b33d-3502706564a1"
+
+# E-mailul zilnic AiVenture Talos (/api/talos-raport), prin Worker-ul central aiventure-email (2026-12-29)
+[[services]]
+binding = "EMAIL"
+service = "aiventure-email"
