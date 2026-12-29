@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.7.0 · 2026-12-29
+ * AI LENS™ — /api/geo-probe · v1.8.0 · 2026-12-29
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -30,10 +30,12 @@
  *   (YYYYMMDD). A new date is refused until 2 days after the previous one; at most 2 attempts per question, engine and date.
  * v1.7.0 — the robot runs every day: 2 of the 6 questions per day, in rotation, so each question is read every 3 days
  *   (at most 6 searches a day, about 186 a month, inside the free plan). GET on this study returns today's questions.
+ * v1.8.0 — the robot also asks ChatGPT (mode B, same 2 questions of the day). Paid from the existing OpenAI credit:
+ *   at most 80 calls per calendar month (about 0.06 USD each, under 5 USD); after that ChatGPT is refused until next month.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -111,6 +113,7 @@ const ALLOWED_ROBOT = new Map([
   ['4235415b777b197c86667b1445d6d610c731cbf9088c1857c9a33e4131147954', 'R6'],
 ]);
 const dayNumber = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 86400000;
+const ROBOT_CHATGPT_PER_MONTH = 80;
 const robotIds = (run) => { const k = dayNumber(run) % 3; return [`R${2 * k + 1}`, `R${2 * k + 2}`]; };
 const todayRun = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, ''));
 
@@ -121,7 +124,7 @@ const STUDIES = {
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
-  'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 0, engines: ['google', 'ai_mode'], engineMax: 3000, daily: true }
+  'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 3000, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 3000, daily: true }
 };
 const enginesOf = (S) => S.engines || ENGINES;
 
@@ -371,6 +374,19 @@ export async function onRequestPost({ request, env }) {
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
   if ((await used(env, STUDY, engine)) >= capOf(S, engine)) return json({ error: 'study cap reached', study: STUDY, engine, max_calls: capOf(S, engine) }, 429);
 
+  if (S.daily) {
+    if (mode !== 'B') return json({ error: 'this study uses mode B only' }, 400);
+    if (!robotIds(run).includes(qid)) return json({ error: 'not a question of today', question_id: qid, today: robotIds(run) }, 400);
+    const row = await env.AUDITDB.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN status = 'OK' THEN 1 ELSE 0 END) AS good FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ?").bind(STUDY, engine, qid, run).first();
+    if (row?.good) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
+    if ((row?.n || 0) >= 2) return json({ error: 'two attempts already made today', question_id: qid }, 429);
+    if (engine === 'chatgpt') {
+      const month = Math.floor(run / 100) * 100;
+      const m = await env.AUDITDB.prepare("SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND engine = 'chatgpt' AND run BETWEEN ? AND ?").bind(STUDY, month, month + 99).first();
+      if ((m?.n || 0) >= ROBOT_CHATGPT_PER_MONTH) return json({ error: 'monthly ChatGPT limit reached', max_per_month: ROBOT_CHATGPT_PER_MONTH }, 429);
+    }
+  }
+
   if (S.perStage) {
     if (mode !== 'B') return json({ error: 'this study uses mode B only' }, 400);
     if (!(run >= 1 && run <= 30 && ((run - 1) % 10) < S.perStage[qid])) return json({ error: 'run outside the protocol', question_id: qid }, 400);
@@ -381,11 +397,6 @@ export async function onRequestPost({ request, env }) {
   if (serp) {
     const done = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
     if (done) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
-    if (S.daily) {
-      if (!robotIds(run).includes(qid)) return json({ error: 'not a question of today', question_id: qid, today: robotIds(run) }, 400);
-      const tries = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ?').bind(STUDY, engine, qid, run).first();
-      if ((tries?.n || 0) >= 2) return json({ error: 'two attempts already made today', question_id: qid }, 429);
-    }
     const stop = serpRefusal(await serpQuota(env), engine);
     if (stop) return json({ error: stop, study: STUDY, engine }, 429);
   }
