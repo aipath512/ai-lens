@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.6.0 · 2026-12-29
+ * AI LENS™ — /api/geo-probe · v1.7.0 · 2026-12-29
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -28,10 +28,12 @@
  * v1.5.0 — study AIVENTURE-AMPRENTA-2026-12: A09, A10, A14 (questions without a matching page), 10 runs per stage; run 1..10 = T0, 21..30 = T+30.
  * v1.6.0 — study AIVENTURE-ROBOT-GOOGLE: 6 unbranded questions, google + ai_mode, recurring. run = today's date in Bucharest
  *   (YYYYMMDD). A new date is refused until 2 days after the previous one; at most 2 attempts per question, engine and date.
+ * v1.7.0 — the robot runs every day: 2 of the 6 questions per day, in rotation, so each question is read every 3 days
+ *   (at most 6 searches a day, about 186 a month, inside the free plan). GET on this study returns today's questions.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -108,8 +110,8 @@ const ALLOWED_ROBOT = new Map([
   ['0ba52e29d8844f1a1d9875a35577158154d0fc7ad43a70f0823f91a988545fb3', 'R5'],
   ['4235415b777b197c86667b1445d6d610c731cbf9088c1857c9a33e4131147954', 'R6'],
 ]);
-const ROBOT_MIN_DAYS = 2;
 const dayNumber = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 86400000;
+const robotIds = (run) => { const k = dayNumber(run) % 3; return [`R${2 * k + 1}`, `R${2 * k + 2}`]; };
 const todayRun = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, ''));
 
 // study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
@@ -338,7 +340,7 @@ export async function onRequestGet({ request, env }) {
     for (const e of enginesOf(v)) per[e] = { calls_used: await used(env, k, e), max_calls: capOf(v, e) };
     return { allowed_questions: v.allowed.size, ...(per.chatgpt ? { calls_used: per.chatgpt.calls_used, max_calls: v.max } : {}), engines: per };
   };
-  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, ...(await describe(q, STUDIES[q])), ...(STUDIES[q].engines ? { free_quota: await serpQuota(env) } : {}) });
+  if (q && STUDIES[q]) return json({ service: 'geo-probe', version: VERSION, study: q, ...(await describe(q, STUDIES[q])), ...(STUDIES[q].daily ? { today: { run: todayRun(), questions: robotIds(todayRun()) } } : {}), ...(STUDIES[q].engines ? { free_quota: await serpQuota(env) } : {}) });
   const all = {};
   for (const [k, v] of Object.entries(STUDIES)) all[k] = await describe(k, v);
   const d = all[DEFAULT_STUDY];
@@ -380,8 +382,7 @@ export async function onRequestPost({ request, env }) {
     const done = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
     if (done) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
     if (S.daily) {
-      const prev = await env.AUDITDB.prepare('SELECT MAX(run) AS r FROM geo_probe_runs WHERE study = ? AND run < ?').bind(STUDY, run).first();
-      if (prev?.r && dayNumber(run) - dayNumber(prev.r) < ROBOT_MIN_DAYS) return json({ error: 'too soon after the previous check', previous: prev.r }, 429);
+      if (!robotIds(run).includes(qid)) return json({ error: 'not a question of today', question_id: qid, today: robotIds(run) }, 400);
       const tries = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ?').bind(STUDY, engine, qid, run).first();
       if ((tries?.n || 0) >= 2) return json({ error: 'two attempts already made today', question_id: qid }, 429);
     }
