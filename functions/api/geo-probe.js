@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.5.0 · 2026-12-28
+ * AI LENS™ — /api/geo-probe · v1.6.0 · 2026-12-29
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -26,10 +26,12 @@
  * v1.4.0 — study AIVENTURE-A15-2026-12: question A15 (10 runs) + control K16 (3 runs) per engine and stage.
  *   run 1..10 = T0, 11..20 = T+7, 21..30 = T+30 (control: 1..3, 11..13, 21..23). A run already OK is refused. Mode B only.
  * v1.5.0 — study AIVENTURE-AMPRENTA-2026-12: A09, A10, A14 (questions without a matching page), 10 runs per stage; run 1..10 = T0, 21..30 = T+30.
+ * v1.6.0 — study AIVENTURE-ROBOT-GOOGLE: 6 unbranded questions, google + ai_mode, recurring. run = today's date in Bucharest
+ *   (YYYYMMDD). A new date is refused until 2 days after the previous one; at most 2 attempts per question, engine and date.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -97,13 +99,27 @@ const ALLOWED_AIVENTURE = new Map([
   ['ea0d7492c2db780ec56cd4039a5636c8f9291c77dc19b7de9a521834700bb1b1', 'K20'],
 ]);
 
+// AIVENTURE-ROBOT-GOOGLE: geo-studies/aiventure-robot-google/intrebari_robot_v1.0_2026-12-29.json
+const ALLOWED_ROBOT = new Map([
+  ['49d75e3eb35dc60b616205a0da133ba374da69d6194087f1522608e242f92090', 'R1'],
+  ['532ead1b459791ca936a8cafda0768b01a7739735ee30ecc2cc7ef1694880416', 'R2'],
+  ['ccb2ac00a766824763965638bc9944678c75331dfd959f0d241ec8893538f5dd', 'R3'],
+  ['81833294819ecb5abd745d7bd94d04c93d37e4cae74332bdbf06a2e1ba671c32', 'R4'],
+  ['0ba52e29d8844f1a1d9875a35577158154d0fc7ad43a70f0823f91a988545fb3', 'R5'],
+  ['4235415b777b197c86667b1445d6d610c731cbf9088c1857c9a33e4131147954', 'R6'],
+]);
+const ROBOT_MIN_DAYS = 2;
+const dayNumber = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 86400000;
+const todayRun = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, ''));
+
 // study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
 const STUDIES = {
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
-  'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES }
+  'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
+  'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 0, engines: ['google', 'ai_mode'], engineMax: 3000, daily: true }
 };
 const enginesOf = (S) => S.engines || ENGINES;
 
@@ -345,7 +361,8 @@ export async function onRequestPost({ request, env }) {
   if (!mode) return json({ error: "mode must be 'A' or 'B'" }, 400);
   if (engine === 'perplexity' && mode === 'A') return json({ error: 'perplexity always searches the web: use mode B' }, 400);
   if (serp && mode !== 'B') return json({ error: 'this engine always searches the web: use mode B' }, 400);
-  if (serp && !(run >= 1 && run <= SERP_RUNS)) return json({ error: `run must be 1..${SERP_RUNS}` }, 400);
+  if (S.daily && run !== todayRun()) return json({ error: 'run must be today, YYYYMMDD, Europe/Bucharest', today: todayRun() }, 400);
+  if (serp && !S.daily && !(run >= 1 && run <= SERP_RUNS)) return json({ error: `run must be 1..${SERP_RUNS}` }, 400);
   const qhash = await sha256(question);
   const qid = S.allowed.get(qhash);
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
@@ -362,6 +379,12 @@ export async function onRequestPost({ request, env }) {
   if (serp) {
     const done = await env.AUDITDB.prepare("SELECT id FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ? AND status = 'OK' LIMIT 1").bind(STUDY, engine, qid, run).first();
     if (done) return json({ error: 'already measured', study: STUDY, engine, question_id: qid, run }, 409);
+    if (S.daily) {
+      const prev = await env.AUDITDB.prepare('SELECT MAX(run) AS r FROM geo_probe_runs WHERE study = ? AND run < ?').bind(STUDY, run).first();
+      if (prev?.r && dayNumber(run) - dayNumber(prev.r) < ROBOT_MIN_DAYS) return json({ error: 'too soon after the previous check', previous: prev.r }, 429);
+      const tries = await env.AUDITDB.prepare('SELECT COUNT(*) AS n FROM geo_probe_runs WHERE study = ? AND engine = ? AND question_id = ? AND run = ?').bind(STUDY, engine, qid, run).first();
+      if ((tries?.n || 0) >= 2) return json({ error: 'two attempts already made today', question_id: qid }, 429);
+    }
     const stop = serpRefusal(await serpQuota(env), engine);
     if (stop) return json({ error: stop, study: STUDY, engine }, 429);
   }

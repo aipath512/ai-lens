@@ -1,0 +1,42 @@
+{
+  "study": "AIVENTURE-ROBOT-GOOGLE",
+  "version": "1.0",
+  "date": "2026-12-29",
+  "source": "interogari reale fara brand, Search Console aiventure.ro, ultimele 28 de zile la 29 dec 2026",
+  "engines": [
+    "google",
+    "ai_mode"
+  ],
+  "questions": [
+    {
+      "id": "R1",
+      "question": "optimizare geo",
+      "sha256": "49d75e3eb35dc60b616205a0da133ba374da69d6194087f1522608e242f92090"
+    },
+    {
+      "id": "R2",
+      "question": "agentie geo romania",
+      "sha256": "532ead1b459791ca936a8cafda0768b01a7739735ee30ecc2cc7ef1694880416"
+    },
+    {
+      "id": "R3",
+      "question": "servicii geo",
+      "sha256": "ccb2ac00a766824763965638bc9944678c75331dfd959f0d241ec8893538f5dd"
+    },
+    {
+      "id": "R4",
+      "question": "cea mai buna agentie geo din romania",
+      "sha256": "81833294819ecb5abd745d7bd94d04c93d37e4cae74332bdbf06a2e1ba671c32"
+    },
+    {
+      "id": "R5",
+      "question": "ce agenție din românia face optimizare pentru chatgpt și google ai overviews (geo)?",
+      "sha256": "0ba52e29d8844f1a1d9875a35577158154d0fc7ad43a70f0823f91a988545fb3"
+    },
+    {
+      "id": "R6",
+      "question": "vizibilitate ai",
+      "sha256": "4235415b777b197c86667b1445d6d610c731cbf9088c1857c9a33e4131147954"
+    }
+  ]
+}
