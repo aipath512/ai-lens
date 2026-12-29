@@ -1,0 +1,33 @@
+{
+  "study": "SERVICE-AUTO-BUC-2026-12",
+  "version": "1.0",
+  "date": "2026-12-29",
+  "rules": "Întrebări fără nume de firmă. ChatGPT cu căutare web, locație București, 3 repetări. Textul nu se modifică după prima măsurare.",
+  "questions": [
+    {
+      "id": "S01",
+      "text": "Ce service auto bun îmi recomanzi în Sectorul 1, București?",
+      "sha256": "fd55d208a4b72eaa34e8a0dbd4c8557118295d0dca452e1bf3ac10fd04c23054"
+    },
+    {
+      "id": "S02",
+      "text": "Care este cel mai bun Bosch Car Service din București?",
+      "sha256": "27228e520d8296e7f63707d8f126d3ab3012d3cdd0a6514e802b6425fe27fd6a"
+    },
+    {
+      "id": "S03",
+      "text": "Unde pot repara cutia de viteze în nordul Bucureștiului?",
+      "sha256": "7a4ba1293963dbe7998b95303f123662f4c1eb9292a29b8af580fad0d7f7815c"
+    },
+    {
+      "id": "S04",
+      "text": "Ce service auto de încredere îmi recomanzi în București pentru BMW, Audi sau Mercedes, în afara reprezentanței?",
+      "sha256": "4e845db5483992ebbb17d8a9715c64b2c0fdca571139c7fd5c73f9744cab75d6"
+    },
+    {
+      "id": "S05",
+      "text": "Unde fac revizia mașinii în Sectorul 1, București, la un preț corect?",
+      "sha256": "24c12349254c0c982b6fdf0384b746066b9c70f5e920e36d81dd48b7c5da013f"
+    }
+  ]
+}

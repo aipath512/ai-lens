@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.8.0 · 2026-12-29
+ * AI LENS™ — /api/geo-probe · v1.9.0 · 2026-12-29
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -32,10 +32,11 @@
  *   (at most 6 searches a day, about 186 a month, inside the free plan). GET on this study returns today's questions.
  * v1.8.0 — the robot also asks ChatGPT (mode B, same 2 questions of the day). Paid from the existing OpenAI credit:
  *   at most 80 calls per calendar month (about 0.06 USD each, under 5 USD); after that ChatGPT is refused until next month.
+ * v1.9.0 — study SERVICE-AUTO-BUC-2026-12: 5 unbranded questions about car repair shops in Bucharest, ChatGPT only, mode B, 3 runs, at most 18 calls.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.8.0';
+const VERSION = '1.9.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -112,6 +113,14 @@ const ALLOWED_ROBOT = new Map([
   ['0ba52e29d8844f1a1d9875a35577158154d0fc7ad43a70f0823f91a988545fb3', 'R5'],
   ['4235415b777b197c86667b1445d6d610c731cbf9088c1857c9a33e4131147954', 'R6'],
 ]);
+// SERVICE-AUTO-BUC: geo-studies/service-auto-bucuresti-2026-12/intrebari_v1.0_2026-12-29.json
+const ALLOWED_SERVICE_AUTO = new Map([
+  ['fd55d208a4b72eaa34e8a0dbd4c8557118295d0dca452e1bf3ac10fd04c23054', 'S01'],
+  ['27228e520d8296e7f63707d8f126d3ab3012d3cdd0a6514e802b6425fe27fd6a', 'S02'],
+  ['7a4ba1293963dbe7998b95303f123662f4c1eb9292a29b8af580fad0d7f7815c', 'S03'],
+  ['4e845db5483992ebbb17d8a9715c64b2c0fdca571139c7fd5c73f9744cab75d6', 'S04'],
+  ['24c12349254c0c982b6fdf0384b746066b9c70f5e920e36d81dd48b7c5da013f', 'S05'],
+]);
 const dayNumber = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 86400000;
 const ROBOT_CHATGPT_PER_MONTH = 80;
 const robotIds = (run) => { const k = dayNumber(run) % 3; return [`R${2 * k + 1}`, `R${2 * k + 2}`]; };
@@ -123,6 +132,7 @@ const STUDIES = {
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
+  'SERVICE-AUTO-BUC-2026-12': { allowed: ALLOWED_SERVICE_AUTO, max: 18, engines: ['chatgpt'], perStage: { S01: 3, S02: 3, S03: 3, S04: 3, S05: 3 } }, // 15 calls + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
   'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 3000, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 3000, daily: true }
 };
