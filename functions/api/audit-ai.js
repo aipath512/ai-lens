@@ -1,7 +1,7 @@
 /**
- * Audit-AI — auditul gratuit AiVenture (treapta 0 a scării) · /api/audit-ai · v1.1.0 · 2026-12-30
+ * Audit-AI — auditul gratuit AiVenture (treapta 0 a scării) · /api/audit-ai · v1.2.0 · 2026-12-30
  *
- * POST {pas:'start', cui, url, email, acord}  → firma (registrul ANAF) + 15 întrebări (5 TOF, 5 MOF, 5 BOF); trimite linkul de confirmare
+ * POST {pas:'start', cui, url, email, telefon?, acord}  → firma (registrul ANAF) + 15 întrebări (5 TOF, 5 MOF, 5 BOF); trimite linkul de confirmare
  * POST {pas:'ruleaza', id, cod}               → pune următoarele LOT răspunsuri; se repetă până la 15 (o singură rulare)
  * GET  ?id=&cod=                              → starea sau raportul
  *
@@ -9,17 +9,16 @@
  *
  * Reguli:
  *  - întrebările se pun în ChatGPT numai după confirmarea din e-mailul firmei (domeniul site-ului): așa se apără creditul;
- *  - un singur audit gratuit per CUI și per domeniu; firmele din FARA_LIMITA (AiVenture) pot relua oricând;
- *  - cel mult FIRME_PE_ZI audituri pornite pe zi (fără cele din FARA_LIMITA);
+ *  - un singur audit gratuit per CUI și per domeniu; firmele din FARA_LIMITA (AiVenture, ECBTAX) pot relua oricând;
+ *  - fără limită la numărul de firme (scopul sunt lead-urile); CERERI_VIZITATOR oprește numai roboții;
  *  - prezența firmei se decide prin cod; concurenții sunt extrași de AI și păstrați numai dacă numele există în răspuns;
  *  - răspunsul nereușit după 2 încercări = nemăsurat, niciodată „absent”.
  */
 import { runChatGPT } from './geo-probe.js';
 
-const VERSIUNE = '1.1.0';
-const FARA_LIMITA = { '51415878': 'aiventure.ro' };
-const FIRME_PE_ZI = 3;
-const CERERI_PE_ZI = 20, CERERI_VIZITATOR = 3;
+const VERSIUNE = '1.2.0';
+const FARA_LIMITA = { '51415878': 'aiventure.ro', '35136588': 'ecbtax.com' };
+const CERERI_VIZITATOR = 20;
 const RULARI = 1, LOT = 5, BLOCAJ_MS = 170000;
 const PASTRARE_ZILE = 365;
 const SITE = 'https://aiventure.ro/audit-ai/';
@@ -138,20 +137,21 @@ async function firmeNumite(env, texte) {
 // ---------- baza ----------
 async function tabele(db) {
   await db.batch([
-    db.prepare('CREATE TABLE IF NOT EXISTS audit_ai_firme (id TEXT PRIMARY KEY, cod TEXT NOT NULL, cui TEXT NOT NULL, domeniu TEXT NOT NULL, email TEXT NOT NULL, creat_la TEXT NOT NULL, zi_start TEXT, stare TEXT NOT NULL, firma TEXT NOT NULL, intrebari TEXT NOT NULL, acord TEXT NOT NULL, raport TEXT, sha256 TEXT, gata_la TEXT, trimis INTEGER NOT NULL DEFAULT 0)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS audit_ai_firme (id TEXT PRIMARY KEY, cod TEXT NOT NULL, cui TEXT NOT NULL, domeniu TEXT NOT NULL, email TEXT NOT NULL, telefon TEXT, creat_la TEXT NOT NULL, zi_start TEXT, stare TEXT NOT NULL, firma TEXT NOT NULL, intrebari TEXT NOT NULL, acord TEXT NOT NULL, raport TEXT, sha256 TEXT, gata_la TEXT, trimis INTEGER NOT NULL DEFAULT 0)'),
     db.prepare('CREATE TABLE IF NOT EXISTS audit_ai_raspunsuri (id TEXT NOT NULL, nr INTEGER NOT NULL, rulare INTEGER NOT NULL, stare TEXT NOT NULL, incercari INTEGER NOT NULL DEFAULT 0, blocat_la INTEGER NOT NULL DEFAULT 0, verdict TEXT, firme TEXT, model TEXT, text TEXT, surse TEXT, creat_la TEXT, PRIMARY KEY (id, nr, rulare))')
   ]);
 }
 const faraLimita = (cui, dom) => FARA_LIMITA[cui] === dom;
-const TEXT_ACORD = 'Reprezint firma și sunt de acord ca AiVenture S.R.L. să facă auditul, să trimită raportul pe acest e-mail și să mă contacteze o dată în legătură cu el.';
+const TEXT_ACORD = 'Reprezint firma și sunt de acord ca AiVenture S.R.L. să facă auditul, să trimită raportul pe acest e-mail și să mă contacteze o dată în legătură cu el, pe e-mail sau la telefonul completat.';
 
 async function start(request, env, b) {
-  const db = env.AUDITDB, cui = cuiValid(b.cui), domeniu = domeniuDin(b.url), email = String(b.email || '').trim().toLowerCase();
+  const db = env.AUDITDB, cui = cuiValid(b.cui), domeniu = domeniuDin(b.url), email = String(b.email || '').trim().toLowerCase(), telefon = String(b.telefon || '').trim();
   if (!cui) return json(request, { eroare: 'CUI-ul nu este corect. Verificați cifrele.' }, 400);
   if (!domeniu) return json(request, { eroare: 'Adresa site-ului nu este corectă, de exemplu: firma.ro.' }, 400);
   const dm = email.split('@')[1] || '';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || email.length > 120) return json(request, { eroare: 'Adresa de e-mail nu este corectă.' }, 400);
-  if (PUBLICE.test(dm) || !(dm === domeniu || domeniu.endsWith('.' + dm) || dm.endsWith('.' + domeniu))) return json(request, { eroare: `Folosiți un e-mail al firmei, de forma nume@${domeniu}. Dacă nu aveți, scrieți-ne pe WhatsApp: +40 737 123 540.` }, 400);
+  if (telefon && !/^\+?[\d\s().-]{9,20}$/.test(telefon)) return json(request, { eroare: 'Numărul de telefon nu este corect. Îl puteți lăsa gol.' }, 400);
+  if (!(faraLimita(cui, domeniu) && dm === 'aiventure.ro') && (PUBLICE.test(dm) || !(dm === domeniu || domeniu.endsWith('.' + dm) || dm.endsWith('.' + domeniu)))) return json(request, { eroare: `Folosiți un e-mail al firmei, de forma nume@${domeniu}. Dacă nu aveți, scrieți-ne pe WhatsApp: +40 737 123 540.` }, 400);
   if (b.acord !== true) return json(request, { eroare: 'Bifați acordul ca să putem face auditul.' }, 400);
 
   const liber = faraLimita(cui, domeniu), zi = ziua();
@@ -159,12 +159,12 @@ async function start(request, env, b) {
   await db.prepare('DELETE FROM audit_ai_raspunsuri WHERE id NOT IN (SELECT id FROM audit_ai_firme)').run();
   if (!liber) {
     const f = await db.prepare("SELECT stare FROM audit_ai_firme WHERE (cui = ? OR domeniu = ?) AND stare IN ('RULEAZA', 'GATA')").bind(cui, domeniu).first();
-    if (f) return json(request, { eroare: 'Auditul gratuit a fost deja folosit pentru această firmă. Raportul este pe e-mailul firmei. Pentru o nouă măsurare, alegeți GEO-01.', folosit: true }, 409);
+    if (f) return json(request, { eroare: 'Auditul gratuit a fost deja folosit pentru această firmă. Raportul este pe e-mailul firmei. Pentru o nouă măsurare alegeți GEO-01 (o dată) sau GEO-08 (abonament lunar).', folosit: true }, 409);
   }
   const ch = 'aa|' + (await sha256('audit-ai|' + zi + '|' + (request.headers.get('cf-connecting-ip') || '0'))).slice(0, 32);
-  const ct = 'aat|' + zi, inc = 'INSERT INTO audit_limita (cheie, zi, numar) VALUES (?, ?, 1) ON CONFLICT(cheie) DO UPDATE SET numar = numar + 1 RETURNING numar';
-  const [v, t] = await db.batch([db.prepare(inc).bind(ch, zi), db.prepare(inc).bind(ct, zi)]);
-  if (!liber && (v.results[0].numar > CERERI_VIZITATOR || t.results[0].numar > CERERI_PE_ZI)) return json(request, { eroare: 'S-a atins limita de cereri de azi. Reveniți mâine sau scrieți-ne pe WhatsApp: +40 737 123 540.' }, 429);
+  const inc = 'INSERT INTO audit_limita (cheie, zi, numar) VALUES (?, ?, 1) ON CONFLICT(cheie) DO UPDATE SET numar = numar + 1 RETURNING numar';
+  const v = await db.prepare(inc).bind(ch, zi).first();
+  if (!liber && v.numar > CERERI_VIZITATOR) return json(request, { eroare: 'Prea multe cereri de pe aceeași conexiune. Scrieți-ne pe WhatsApp: +40 737 123 540.' }, 429);
 
   let firma;
   try { firma = await registru(cui); } catch { return json(request, { eroare: 'Registrul ANAF nu răspunde acum. Încercați din nou peste câteva minute.' }, 502); }
@@ -178,11 +178,12 @@ async function start(request, env, b) {
   const id = crypto.randomUUID(), cod = (crypto.randomUUID() + crypto.randomUUID()).replace(/-/g, '');
   const acum = new Date().toISOString(), date = { denumire: firma.denumire, caen: firma.caen, localitate: firma.localitate, judet: firma.judet, servicii: g.servicii, oras: g.oras };
   await db.prepare("DELETE FROM audit_ai_firme WHERE cui = ? AND domeniu = ? AND stare = 'ASTEAPTA'").bind(cui, domeniu).run();
-  await db.prepare("INSERT INTO audit_ai_firme (id, cod, cui, domeniu, email, creat_la, stare, firma, intrebari, acord) VALUES (?, ?, ?, ?, ?, ?, 'ASTEAPTA', ?, ?, ?)")
-    .bind(id, await sha256(cod), cui, domeniu, email, acum, JSON.stringify(date), JSON.stringify(g.intrebari), acum + ' · ' + TEXT_ACORD).run();
+  await db.prepare("INSERT INTO audit_ai_firme (id, cod, cui, domeniu, email, telefon, creat_la, stare, firma, intrebari, acord) VALUES (?, ?, ?, ?, ?, ?, ?, 'ASTEAPTA', ?, ?, ?)")
+    .bind(id, await sha256(cod), cui, domeniu, email, telefon || null, acum, JSON.stringify(date), JSON.stringify(g.intrebari), acum + ' · ' + TEXT_ACORD).run();
   const link = `${SITE}#id=${id}&cod=${cod}`;
   const m = await trimite(env, email, 'Porniți auditul AI al firmei', `<p>Bună ziua,</p><p>Cele 15 întrebări pentru <b>${esc(firma.denumire)}</b> sunt pregătite. Apăsați butonul și le punem în ChatGPT.</p><p><a href="${link}" style="display:inline-block;background:#0755a6;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Pornește auditul gratuit</a></p><p>Durează un minut sau două. Raportul ajunge tot pe acest e-mail.</p><p>Dacă nu ați cerut auditul, ignorați mesajul: nu pornește nimic.</p>${SEMNATURA}`);
   if (!m.ok) { await db.prepare('DELETE FROM audit_ai_firme WHERE id = ?').bind(id).run(); return json(request, { eroare: 'Nu am putut trimite e-mailul de confirmare. Încercați din nou.' }, 502); }
+  if (!liber) await trimite(env, CASUTA, `LEAD · Audit-AI · ${firma.denumire}`, `<p><b>${esc(firma.denumire)}</b> · CUI ${esc(cui)} · ${esc(domeniu)}</p><p>E-mail: ${esc(email)}<br>Telefon: ${esc(telefon || 'necompletat')}</p><p>A cerut auditul gratuit. Încă nu l-a confirmat din e-mail.</p>`);
   return json(request, { ok: true, firma: date, domeniu, email, intrebari: g.intrebari });
 }
 
@@ -206,13 +207,13 @@ async function ruleaza(request, env, b) {
   if (!a) return json(request, { eroare: 'Linkul nu mai este valabil. Cereți din nou auditul.' }, 404);
   if (a.stare === 'GATA') return json(request, await stare(env, a));
   if (a.stare === 'ASTEAPTA') {
-    const zi = ziua(), liber = faraLimita(a.cui, a.domeniu), scutite = Object.keys(FARA_LIMITA);
-    // Pornire atomică: un singur audit per firmă și limita zilei.
-    const p = await db.prepare(`UPDATE audit_ai_firme SET stare = 'RULEAZA', zi_start = ?1 WHERE id = ?2 AND stare = 'ASTEAPTA' AND (?3 = 1 OR ((SELECT COUNT(*) FROM audit_ai_firme WHERE zi_start = ?1 AND cui NOT IN (${scutite.map((c) => `'${c}'`).join(',')})) < ?4 AND NOT EXISTS (SELECT 1 FROM audit_ai_firme x WHERE (x.cui = ?5 OR x.domeniu = ?6) AND x.stare IN ('RULEAZA', 'GATA'))))`)
-      .bind(zi, a.id, liber ? 1 : 0, FIRME_PE_ZI, a.cui, a.domeniu).run();
+    const zi = ziua(), liber = faraLimita(a.cui, a.domeniu);
+    // Pornire atomică: un singur audit per firmă.
+    const p = await db.prepare(`UPDATE audit_ai_firme SET stare = 'RULEAZA', zi_start = ?1 WHERE id = ?2 AND stare = 'ASTEAPTA' AND (?3 = 1 OR (NOT EXISTS (SELECT 1 FROM audit_ai_firme x WHERE (x.cui = ?4 OR x.domeniu = ?5) AND x.stare IN ('RULEAZA', 'GATA'))))`)
+      .bind(zi, a.id, liber ? 1 : 0, a.cui, a.domeniu).run();
     if (!p.meta.changes) {
       a = await gaseste(env, b.id, b.cod);
-      if (a.stare === 'ASTEAPTA') return json(request, { eroare: 'Locurile gratuite de azi sunt ocupate. Linkul din e-mail rămâne valabil: reveniți mâine.', limita: true }, 429);
+      if (a.stare === 'ASTEAPTA') return json(request, { eroare: 'Auditul gratuit a fost deja folosit pentru această firmă. Pentru o nouă măsurare alegeți GEO-01 (o dată) sau GEO-08 (abonament lunar).', folosit: true }, 409);
     }
     const ins = []; for (let r = 1; r <= RULARI; r++) for (let n = 0; n < 15; n++) ins.push(db.prepare("INSERT OR IGNORE INTO audit_ai_raspunsuri (id, nr, rulare, stare) VALUES (?, ?, ?, 'NOU')").bind(a.id, n, r));
     await db.batch(ins); a.stare = 'RULEAZA';
@@ -255,7 +256,7 @@ async function incheie(env, a, intrebari, firma) {
     const html = emailRaport(firma, a.domeniu, raport, amprenta), sub = `Auditul AI al firmei ${firma.denumire}`;
     const m = await trimite(env, a.email, sub, html);
     if (m.ok) await db.prepare('UPDATE audit_ai_firme SET trimis = 1 WHERE id = ?').bind(a.id).run();
-    if (a.email !== CASUTA) await trimite(env, CASUTA, `${m.ok ? 'COPIE' : 'NETRIMIS'} · Audit-AI · ${firma.denumire} · ${a.email}`, `<p><b>${m.ok ? 'Trimis' : 'NU s-a putut trimite'} la:</b> ${esc(a.email)} · CUI ${esc(a.cui)} · ${esc(a.domeniu)}</p><hr>${html}`);
+    if (a.email !== CASUTA) await trimite(env, CASUTA, `${m.ok ? 'COPIE' : 'NETRIMIS'} · Audit-AI · ${firma.denumire} · ${a.email}`, `<p><b>${m.ok ? 'Trimis' : 'NU s-a putut trimite'} la:</b> ${esc(a.email)} · Tel. ${esc(a.telefon || 'necompletat')} · CUI ${esc(a.cui)} · ${esc(a.domeniu)}</p><hr>${html}`);
   }
   return env.AUDITDB.prepare('SELECT * FROM audit_ai_firme WHERE id = ?').bind(a.id).first();
 }
@@ -279,7 +280,7 @@ export async function onRequestGet({ request, env }) {
   if (!env.AUDITDB) return json(request, { eroare: 'Serviciul nu este disponibil momentan.' }, 503);
   await tabele(env.AUDITDB);
   const p = new URL(request.url).searchParams;
-  if (!p.get('id')) { const n = await env.AUDITDB.prepare(`SELECT COUNT(*) AS n FROM audit_ai_firme WHERE zi_start = ? AND cui NOT IN (${Object.keys(FARA_LIMITA).map((c) => `'${c}'`).join(',')})`).bind(ziua()).first(); return json(request, { serviciu: 'audit-ai', versiune: VERSIUNE, pornite_azi: n.n, limita_zi: FIRME_PE_ZI }); }
+  if (!p.get('id')) { const n = await env.AUDITDB.prepare(`SELECT COUNT(*) AS n FROM audit_ai_firme WHERE zi_start = ? AND cui NOT IN (${Object.keys(FARA_LIMITA).map((c) => `'${c}'`).join(',')})`).bind(ziua()).first(); return json(request, { serviciu: 'audit-ai', versiune: VERSIUNE, pornite_azi: n.n }); }
   const a = await gaseste(env, p.get('id'), p.get('cod'));
   return a ? json(request, await stare(env, a)) : json(request, { eroare: 'Linkul nu mai este valabil.' }, 404);
 }
