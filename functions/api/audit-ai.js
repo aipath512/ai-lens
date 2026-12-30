@@ -1,9 +1,11 @@
 /**
- * Audit-AI — auditul gratuit AiVenture (treapta 0 a scării) · /api/audit-ai · v1.0.0 · 2026-12-30
+ * Audit-AI — auditul gratuit AiVenture (treapta 0 a scării) · /api/audit-ai · v1.1.0 · 2026-12-30
  *
  * POST {pas:'start', cui, url, email, acord}  → firma (registrul ANAF) + 15 întrebări (5 TOF, 5 MOF, 5 BOF); trimite linkul de confirmare
- * POST {pas:'ruleaza', id, cod}               → pune următoarele LOT răspunsuri; se repetă până la 45 (15 × 3 rulări)
+ * POST {pas:'ruleaza', id, cod}               → pune următoarele LOT răspunsuri; se repetă până la 15 (o singură rulare)
  * GET  ?id=&cod=                              → starea sau raportul
+ *
+ * GEO-00 gratuit = 15 întrebări × 1 rulare. Repetarea de 3 ori și cauzele țin de GEO-01 (întrebările rămân salvate pentru refolosire).
  *
  * Reguli:
  *  - întrebările se pun în ChatGPT numai după confirmarea din e-mailul firmei (domeniul site-ului): așa se apără creditul;
@@ -14,11 +16,11 @@
  */
 import { runChatGPT } from './geo-probe.js';
 
-const VERSIUNE = '1.0.0';
+const VERSIUNE = '1.1.0';
 const FARA_LIMITA = { '51415878': 'aiventure.ro' };
-const FIRME_PE_ZI = 1;
+const FIRME_PE_ZI = 3;
 const CERERI_PE_ZI = 20, CERERI_VIZITATOR = 3;
-const RULARI = 3, LOT = 5, BLOCAJ_MS = 170000;
+const RULARI = 1, LOT = 5, BLOCAJ_MS = 170000;
 const PASTRARE_ZILE = 365;
 const SITE = 'https://aiventure.ro/audit-ai/';
 const CASUTA = 'contact@aiventure.ro';
@@ -179,7 +181,7 @@ async function start(request, env, b) {
   await db.prepare("INSERT INTO audit_ai_firme (id, cod, cui, domeniu, email, creat_la, stare, firma, intrebari, acord) VALUES (?, ?, ?, ?, ?, ?, 'ASTEAPTA', ?, ?, ?)")
     .bind(id, await sha256(cod), cui, domeniu, email, acum, JSON.stringify(date), JSON.stringify(g.intrebari), acum + ' · ' + TEXT_ACORD).run();
   const link = `${SITE}#id=${id}&cod=${cod}`;
-  const m = await trimite(env, email, 'Porniți auditul AI al firmei', `<p>Bună ziua,</p><p>Cele 15 întrebări pentru <b>${esc(firma.denumire)}</b> sunt pregătite. Apăsați butonul și le punem în ChatGPT, fiecare de 3 ori.</p><p><a href="${link}" style="display:inline-block;background:#0755a6;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Pornește auditul gratuit</a></p><p>Durează câteva minute. Raportul ajunge tot pe acest e-mail.</p><p>Dacă nu ați cerut auditul, ignorați mesajul: nu pornește nimic.</p>${SEMNATURA}`);
+  const m = await trimite(env, email, 'Porniți auditul AI al firmei', `<p>Bună ziua,</p><p>Cele 15 întrebări pentru <b>${esc(firma.denumire)}</b> sunt pregătite. Apăsați butonul și le punem în ChatGPT.</p><p><a href="${link}" style="display:inline-block;background:#0755a6;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Pornește auditul gratuit</a></p><p>Durează un minut sau două. Raportul ajunge tot pe acest e-mail.</p><p>Dacă nu ați cerut auditul, ignorați mesajul: nu pornește nimic.</p>${SEMNATURA}`);
   if (!m.ok) { await db.prepare('DELETE FROM audit_ai_firme WHERE id = ?').bind(id).run(); return json(request, { eroare: 'Nu am putut trimite e-mailul de confirmare. Încercați din nou.' }, 502); }
   return json(request, { ok: true, firma: date, domeniu, email, intrebari: g.intrebari });
 }
@@ -210,7 +212,7 @@ async function ruleaza(request, env, b) {
       .bind(zi, a.id, liber ? 1 : 0, FIRME_PE_ZI, a.cui, a.domeniu).run();
     if (!p.meta.changes) {
       a = await gaseste(env, b.id, b.cod);
-      if (a.stare === 'ASTEAPTA') return json(request, { eroare: 'Locul gratuit de azi este ocupat. Linkul din e-mail rămâne valabil: reveniți mâine.', limita: true }, 429);
+      if (a.stare === 'ASTEAPTA') return json(request, { eroare: 'Locurile gratuite de azi sunt ocupate. Linkul din e-mail rămâne valabil: reveniți mâine.', limita: true }, 429);
     }
     const ins = []; for (let r = 1; r <= RULARI; r++) for (let n = 0; n < 15; n++) ins.push(db.prepare("INSERT OR IGNORE INTO audit_ai_raspunsuri (id, nr, rulare, stare) VALUES (?, ?, ?, 'NOU')").bind(a.id, n, r));
     await db.batch(ins); a.stare = 'RULEAZA';
@@ -257,14 +259,20 @@ async function incheie(env, a, intrebari, firma) {
   }
   return env.AUDITDB.prepare('SELECT * FROM audit_ai_firme WHERE id = ?').bind(a.id).first();
 }
-const NUME_ETAPA = { TOF: 'Caută o soluție', MOF: 'Compară', BOF: 'Cumpără' };
+/** Vizibilitatea informațională = TOF + MOF (caută, compară); cea economică = BOF (cere o firmă). */
+export function vizibilitate(r) {
+  const s = (l) => l.reduce((a, k) => ({ numita: a.numita + r.etape[k].numita, masurate: a.masurate + r.etape[k].masurate }), { numita: 0, masurate: 0 });
+  return { informationala: s(['TOF', 'MOF']), economica: s(['BOF']) };
+}
 export function emailRaport(firma, domeniu, r, amprenta) {
-  const e = ETAPE.map((k) => `<tr><td style="padding:6px;border:1px solid #ddd">${NUME_ETAPA[k]} (${k})</td><td style="padding:6px;border:1px solid #ddd"><b>${r.etape[k].numita} din ${r.etape[k].masurate}</b></td></tr>`).join('');
-  const q = r.intrebari.map((x) => `<tr><td style="padding:6px;border:1px solid #ddd">${x.etapa}</td><td style="padding:6px;border:1px solid #ddd">${esc(x.q)}</td><td style="padding:6px;border:1px solid #ddd">${x.masurate ? `${x.numita} din ${x.masurate}` : 'nemăsurat'}</td></tr>`).join('');
-  return `<p>Bună ziua,</p><p>Am pus în ChatGPT 15 întrebări ale clienților, de câte 3 ori fiecare. Iată de câte ori a fost numită <b>${esc(firma.denumire)}</b> (${esc(domeniu)}):</p><table style="border-collapse:collapse">${e}</table>
+  const v = vizibilitate(r), td = (x) => `<td style="padding:6px;border:1px solid #ddd">${x}</td>`;
+  const q = r.intrebari.map((x) => `<tr>${td(x.etapa)}${td(esc(x.q))}${td(!x.masurate ? 'nemăsurat' : x.numita ? 'apare' : x.sursa ? 'citată ca sursă' : 'nu apare')}</tr>`).join('');
+  return `<p>Bună ziua,</p><p>Am pus în ChatGPT 15 întrebări ale clienților. Iată în câte răspunsuri a fost numită <b>${esc(firma.denumire)}</b> (${esc(domeniu)}):</p>
+<table style="border-collapse:collapse"><tr>${td('Vizibilitate informațională (clientul caută și compară)')}${td(`<b>${v.informationala.numita} din ${v.informationala.masurate}</b>`)}</tr><tr>${td('Vizibilitate economică (clientul vrea să cumpere)')}${td(`<b>${v.economica.numita} din ${v.economica.masurate}</b>`)}</tr></table>
 ${r.concurenti.length ? `<p><b>Cine apare cel mai des:</b> ${r.concurenti.map((c) => `${esc(c.nume)} (${c.n})`).join(', ')}.</p>` : ''}
-<p>Auditul arată <b>dacă</b> apare firma. <b>De ce</b> și ce surse contează se află cu GEO-01: până la 20 de întrebări, de câte 3 ori, în 4 sisteme AI, la 290 lei*.</p><p><a href="https://aiventure.ro/servicii-geo/geo-01/" style="display:inline-block;background:#0755a6;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Vezi GEO-01</a></p>
-<table style="border-collapse:collapse;font-size:14px">${q}</table>${SEMNATURA}<p style="font-size:12px;color:#777">* Prețul este fără TVA. Răspunsurile ChatGPT se schimbă de la o zi la alta și pot conține greșeli. Amprenta SHA-256 a răspunsurilor: ${amprenta}</p>`;
+<p>Este o singură rulare, iar răspunsurile AI se schimbă. GEO-01 repetă aceleași întrebări de 3 ori, în 4 sisteme AI, cu sursele citate. Costă 290 lei*.</p><p><a href="https://aiventure.ro/servicii-geo/geo-01/" style="display:inline-block;background:#0755a6;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none">Vezi GEO-01</a></p>
+<p>Verificarea tehnică a site-ului, tot gratuită: <a href="https://aiventure.ro/servicii-geo/geo-00/">GEO-00</a>.</p>
+<table style="border-collapse:collapse;font-size:14px">${q}</table>${SEMNATURA}<p style="font-size:12px;color:#777">* Prețul este fără TVA. Răspunsurile ChatGPT pot conține greșeli. Amprenta SHA-256 a răspunsurilor: ${amprenta}</p>`;
 }
 
 export async function onRequestGet({ request, env }) {
