@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.9.0 · 2026-12-29
+ * AI LENS™ — /api/geo-probe · v1.10.0 · 2026-12-30
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -33,10 +33,11 @@
  * v1.8.0 — the robot also asks ChatGPT (mode B, same 2 questions of the day). Paid from the existing OpenAI credit:
  *   at most 80 calls per calendar month (about 0.06 USD each, under 5 USD); after that ChatGPT is refused until next month.
  * v1.9.0 — study SERVICE-AUTO-BUC-2026-12: 5 unbranded questions about car repair shops in Bucharest, ChatGPT only, mode B, 3 runs, at most 18 calls.
+ * v1.10.0 — study AIVENTURE-PATRON-2026-12: 15 unbranded buyer questions (TOF/MOF/BOF/budget), ChatGPT only, mode B, 3 runs, at most 48 calls.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -121,6 +122,24 @@ const ALLOWED_SERVICE_AUTO = new Map([
   ['4e845db5483992ebbb17d8a9715c64b2c0fdca571139c7fd5c73f9744cab75d6', 'S04'],
   ['24c12349254c0c982b6fdf0384b746066b9c70f5e920e36d81dd48b7c5da013f', 'S05'],
 ]);
+// AIVENTURE-PATRON: geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json
+const ALLOWED_PATRON = new Map([
+  ['8c2217407a5bf1bd77d329528b97a6e3c11e176c58ac29e5a651a2ef0a39a6e3', 'P01'],
+  ['fb59ea50e9f921f3296e2fff43e22f082604f00f1432b399fc9b1ed231123e0a', 'P02'],
+  ['374a58d71c82adc7fa0c00ea949233d662377861d72f36ba9f9d053a3ce9d696', 'P03'],
+  ['bd569b639d710181d67355b750de15a4fdf7f4e447aa07e4254d4c06fca382dc', 'P04'],
+  ['3947aa8b1918602f8f4be2a1a2c69191f08c5a26ff45c5577b4500eec90db575', 'P05'],
+  ['9a6695252b521c40cfa5a74d6cea1ea3ee02e7d3e1b96e5e0298385598a51c99', 'P06'],
+  ['e374b009ac9f36c53910ebc49d3926e228c16ca4ca74e4fa2ae5f5d0d89d0c14', 'P07'],
+  ['2d6dfca096cf15e43d554c47171bccae67a9d748087ce82016a0e9c7b21664f6', 'P08'],
+  ['6336f84f2ef12279cde050e8b741a23714806dbd6af33caec4454b3193358a3f', 'P09'],
+  ['8537e3c8abbba3d8001ba0995db154e28c3d7aab50faefbbfc57ed559b0ea829', 'P10'],
+  ['ed7b210275074ca4e496330573840aa1f126c7fb99d57b8e228c9b2262d184f6', 'P11'],
+  ['131de5c1abccee649e5e822cf9e10c64b3cded1bfb135205fa664b0ffb7e7fd5', 'P12'],
+  ['3276b46f6ff0a67a10d75cf96bdf835c6868fba5c1bc260e0638c468d48b8f27', 'P13'],
+  ['8ec26f496d27f5e37dd3ac53629497a329fd0e305fc4df1cc6d87fd0dd3d62e4', 'P14'],
+  ['324bcff40e530a1239c24eccf239e427757d3965a9c6aec64c9bd96e613ee8ef', 'P15'],
+]);
 const dayNumber = (n) => Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100) / 86400000;
 const ROBOT_CHATGPT_PER_MONTH = 80;
 const robotIds = (run) => { const k = dayNumber(run) % 3; return [`R${2 * k + 1}`, `R${2 * k + 2}`]; };
@@ -133,6 +152,7 @@ const STUDIES = {
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'SERVICE-AUTO-BUC-2026-12': { allowed: ALLOWED_SERVICE_AUTO, max: 18, engines: ['chatgpt'], perStage: { S01: 3, S02: 3, S03: 3, S04: 3, S05: 3 } }, // 15 calls + margin for errors
+  'AIVENTURE-PATRON-2026-12': { allowed: ALLOWED_PATRON, max: 48, engines: ['chatgpt'], perStage: Object.fromEntries([...ALLOWED_PATRON.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
   'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 3000, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 3000, daily: true }
 };

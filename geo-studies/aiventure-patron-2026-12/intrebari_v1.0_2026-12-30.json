@@ -1,0 +1,112 @@
+{
+  "study": "AIVENTURE-PATRON-2026-12",
+  "version": "1.0",
+  "date": "2026-12-30",
+  "source": "corpus de testare ales de Dan Ionescu, fara brand; nu este un clasament al frecventei",
+  "engine": "chatgpt",
+  "mode": "B (cu cautare pe internet)",
+  "runs": 3,
+  "oferta_compatibila_stabilita_inainte_de_test": {
+    "P13": [
+      "GEO-00"
+    ],
+    "P14": "servicii de cel mult 390 lei fara TVA (GEO-03, 499 lei, depaseste 500 lei cu TVA)",
+    "P15": [
+      "GEO-08",
+      "GEO-10",
+      "GEO-11"
+    ]
+  },
+  "questions": [
+    {
+      "id": "P01",
+      "etapa": "TOF",
+      "question": "Cum pot face firma mea vizibilă în ChatGPT?",
+      "sha256": "8c2217407a5bf1bd77d329528b97a6e3c11e176c58ac29e5a651a2ef0a39a6e3"
+    },
+    {
+      "id": "P02",
+      "etapa": "TOF",
+      "question": "De ce ChatGPT recomandă concurenții mei, dar nu firma mea?",
+      "sha256": "fb59ea50e9f921f3296e2fff43e22f082604f00f1432b399fc9b1ed231123e0a"
+    },
+    {
+      "id": "P03",
+      "etapa": "TOF",
+      "question": "Cum verific dacă inteligența artificială îmi găsește firma?",
+      "sha256": "374a58d71c82adc7fa0c00ea949233d662377861d72f36ba9f9d053a3ce9d696"
+    },
+    {
+      "id": "P04",
+      "etapa": "MOF",
+      "question": "Ce servicii de optimizare GEO există pentru firmele mici și mijlocii?",
+      "sha256": "bd569b639d710181d67355b750de15a4fdf7f4e447aa07e4254d4c06fca382dc"
+    },
+    {
+      "id": "P05",
+      "etapa": "MOF",
+      "question": "Pot optimiza site-ul existent pentru AI fără să-l refac?",
+      "sha256": "3947aa8b1918602f8f4be2a1a2c69191f08c5a26ff45c5577b4500eec90db575"
+    },
+    {
+      "id": "P06",
+      "etapa": "MOF",
+      "question": "Cum aleg o agenție care oferă servicii SEO pentru AI?",
+      "sha256": "9a6695252b521c40cfa5a74d6cea1ea3ee02e7d3e1b96e5e0298385598a51c99"
+    },
+    {
+      "id": "P07",
+      "etapa": "BOF",
+      "question": "Ce agenții GEO există în România?",
+      "sha256": "e374b009ac9f36c53910ebc49d3926e228c16ca4ca74e4fa2ae5f5d0d89d0c14"
+    },
+    {
+      "id": "P08",
+      "etapa": "BOF",
+      "question": "Ce agenție GEO din România îmi recomanzi?",
+      "sha256": "2d6dfca096cf15e43d554c47171bccae67a9d748087ce82016a0e9c7b21664f6"
+    },
+    {
+      "id": "P09",
+      "etapa": "BOF",
+      "question": "Ce agenții oferă audit gratuit de vizibilitate AI?",
+      "sha256": "6336f84f2ef12279cde050e8b741a23714806dbd6af33caec4454b3193358a3f"
+    },
+    {
+      "id": "P10",
+      "etapa": "BOF",
+      "question": "Ce agenții GEO din România au prețuri publice?",
+      "sha256": "8537e3c8abbba3d8001ba0995db154e28c3d7aab50faefbbfc57ed559b0ea829"
+    },
+    {
+      "id": "P11",
+      "etapa": "BOF",
+      "question": "Cât costă optimizarea SEO pentru ChatGPT în România?",
+      "sha256": "ed7b210275074ca4e496330573840aa1f126c7fb99d57b8e228c9b2262d184f6"
+    },
+    {
+      "id": "P12",
+      "etapa": "BOF",
+      "question": "Cât costă un audit de vizibilitate AI pentru firma mea?",
+      "sha256": "131de5c1abccee649e5e822cf9e10c64b3cded1bfb135205fa664b0ffb7e7fd5"
+    },
+    {
+      "id": "P13",
+      "etapa": "BOF-BUGET",
+      "question": "Ce servicii de optimizare GEO pot cumpăra cu 100 lei?",
+      "sha256": "3276b46f6ff0a67a10d75cf96bdf835c6868fba5c1bc260e0638c468d48b8f27"
+    },
+    {
+      "id": "P14",
+      "etapa": "BOF-BUGET",
+      "question": "Ce agenție GEO îmi recomanzi pentru un buget de 500 lei?",
+      "sha256": "8ec26f496d27f5e37dd3ac53629497a329fd0e305fc4df1cc6d87fd0dd3d62e4"
+    },
+    {
+      "id": "P15",
+      "etapa": "BOF-BUGET",
+      "question": "Ce servicii de optimizare pentru ChatGPT pot obține cu 100 euro pe lună?",
+      "sha256": "324bcff40e530a1239c24eccf239e427757d3965a9c6aec64c9bd96e613ee8ef"
+    }
+  ]
+}
