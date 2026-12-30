@@ -454,3 +454,6 @@ export async function onRequestPost({ request, env }) {
 
   return json({ study: STUDY, engine, question_id: qid, question_sha256: qhash, mode, run, ...out }, 200); // always 200: Cloudflare replaces 502 bodies with its own page, hiding the real error
 }
+
+// Folosită și de /api/audit-ai (auditul gratuit). Fără efect asupra studiilor.
+export { runChatGPT };
