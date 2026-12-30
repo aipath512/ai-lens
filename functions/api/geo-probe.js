@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.10.0 · 2026-12-30
+ * AI LENS™ — /api/geo-probe · v1.11.0 · 2026-12-30
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -34,10 +34,11 @@
  *   at most 80 calls per calendar month (about 0.06 USD each, under 5 USD); after that ChatGPT is refused until next month.
  * v1.9.0 — study SERVICE-AUTO-BUC-2026-12: 5 unbranded questions about car repair shops in Bucharest, ChatGPT only, mode B, 3 runs, at most 18 calls.
  * v1.10.0 — study AIVENTURE-PATRON-2026-12: 15 unbranded buyer questions (TOF/MOF/BOF/budget), ChatGPT only, mode B, 3 runs, at most 48 calls.
+ * v1.11.0 — the same 15 AIVENTURE-PATRON questions on google (AI Overview + classic results) and ai_mode, at most 18 calls per engine.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -152,7 +153,7 @@ const STUDIES = {
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'SERVICE-AUTO-BUC-2026-12': { allowed: ALLOWED_SERVICE_AUTO, max: 18, engines: ['chatgpt'], perStage: { S01: 3, S02: 3, S03: 3, S04: 3, S05: 3 } }, // 15 calls + margin for errors
-  'AIVENTURE-PATRON-2026-12': { allowed: ALLOWED_PATRON, max: 48, engines: ['chatgpt'], perStage: Object.fromEntries([...ALLOWED_PATRON.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
+  'AIVENTURE-PATRON-2026-12': { allowed: ALLOWED_PATRON, max: 48, engines: ['chatgpt', 'google', 'ai_mode'], engineMax: 18, perStage: Object.fromEntries([...ALLOWED_PATRON.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
   'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 3000, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 3000, daily: true }
 };
