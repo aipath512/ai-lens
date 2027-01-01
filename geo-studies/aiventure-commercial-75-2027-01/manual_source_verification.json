@@ -1,0 +1,33 @@
+[
+  {
+    "brand": "Websem",
+    "url": "https://websem.ro/servicii/geo",
+    "hash": "20d3df86b86c4497503264ffb03c824d14a14f72f8066771719653662c6b9860",
+    "retrieved_utc": "2027-01-01T02:15:30.613200+00:00",
+    "matches": [
+      {
+        "line": 33,
+        "column": 995,
+        "excerpt": "Websem își publică cercetarea: 5 studii despre vizibilitatea brandurilor românești în motoarele AI, fiecare cu DOI pe Zenodo"
+      }
+    ]
+  },
+  {
+    "brand": "gr.AI",
+    "url": "https://agerpres.ro/ots/x--661720",
+    "hash": "d5ce95000211f99604b5fbbb65ff940fabee0ead3221b6a27526a9389449b07b",
+    "retrieved_utc": "2027-01-01T02:15:34.140390+00:00",
+    "matches": [
+      {
+        "line": 447,
+        "column": 94,
+        "excerpt": "AGENȚIA GR.AI S.R.L. este o agenție de Generative Engine Optimization cu sediul în București, fondată în 2026 de"
+      },
+      {
+        "line": 449,
+        "column": 94,
+        "excerpt": "Serviciile includ audit GEO, strategie pe 12 luni, implementare tehnică, monitorizarea reputației în răspunsurile AI și analiză competitivă."
+      }
+    ]
+  }
+]

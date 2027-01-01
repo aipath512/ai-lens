@@ -22,8 +22,11 @@ aliases={'gr-ai.ro':r'(?<!\w)gr[.\s-]?ai(?!\w)','digitalspace.ro':r'\bdigital\s*
 def brand_hit(target,text):
     if target['domain']=='citabil.ro': return bool(re.search(r'\bCitabil\b',text))
     return bool(re.search(aliases.get(target['domain'],r'(?<!\w)'+re.escape(norm(target['brand']))+r'(?!\w)'),norm(text)))
-def clean_text(s): return re.sub(r'https?://[^\s)>]+','',s)
-cue=re.compile(r'\b(recomand\w*|as alege|alege\w*|optiun\w*|potrivit\w*|lista scurta|shortlist|merita|as incepe|as apela|as contacta|alternativ\w*|furnizor\w*|agentii de luat in calcul)\b')
+def clean_text(s):
+    # Domain-label Markdown links are citations, not textual brand mentions.
+    s=re.sub(r'\[([^\]]+)\]\(https?://[^)]+\)',lambda m: '' if re.fullmatch(r'(?:www\.)?[\w.-]+\.[a-zA-Z]{2,}', m.group(1).strip()) else m.group(1),s)
+    return re.sub(r'https?://[^\s)>]+','',s)
+cue=re.compile(r'\b(as recomanda|recomandarea mea|as alege|alegerea mea|optiune buna|potrivit\w*|lista scurta|shortlist|merita|as incepe|as apela|as contacta|alternativa mea|de luat in calcul|as cere oferta)\b')
 negative=re.compile(r'\b(nu recomand|nu as recomanda|nu pot recomanda|nu este o recomandare|nu am verificat|nu pot confirma)\b')
 def csvwrite(p,rows,fields):
     with p.open('w',encoding='utf-8',newline='') as f:
@@ -41,21 +44,24 @@ for r in raw:
         state='UNKNOWN' if r.get('status')!='OK' else ('MENTION' if hits else 'CITATION_ONLY' if own else 'NOT_OBSERVED')
         # Candidate only: semantic classification not established by keyword.
         context='\n'.join(hits)
+        first_line=next((i+1 for i,ln in enumerate(clean.splitlines()) if brand_hit(target,ln)),None)
+        numbered=next((re.match(r'^\s*(\d+)\.',ln).group(1) for ln in hits if re.match(r'^\s*(\d+)\.',ln)),None)
         if hits and cue.search(norm(context)) and not negative.search(norm(context)): state='RECOMMENDATION_CANDIDATE'
-        observations.append({**identity,'brand':target['brand'],'domain':td,'state':state,'brand_mention':bool(hits),'own_domain_cited':bool(own),'own_urls':json.dumps(own,ensure_ascii=False),'answer_passages':context})
+        observations.append({**identity,'brand':target['brand'],'domain':td,'state':state,'brand_mention':bool(hits),'own_domain_cited':bool(own),'own_urls':json.dumps(own,ensure_ascii=False),'answer_passages':context,'answer_line':first_line,'numbered_list_position':numbered})
     for c in cites:
         if not isinstance(c,dict) or not c.get('url'): continue
         url=canonical(c['url']); start=c.get('answer_start'); end=c.get('answer_end')
         # Offsets belong to the original API content part. Single-part responses can be matched locally.
         annotated=None
         if isinstance(start,int) and c.get('answer_part')==0 and 0<=start<=len(text):
-            prior=text[:start].rfind('\n\n')
+            prior=text[:start].rfind('\n')
             annotated=text[max(0,prior): min(len(text),end if isinstance(end,int) else start+100)].strip()
         owner=[t['brand'] for t in data['targets'] if host(url)==t['domain'] or host(url).endswith('.'+t['domain'])]
-        sources.append({**identity,'url':url,'host':host(url),'title':c.get('title',''),'owner':owner[0] if owner else 'EXTERNAL_OR_OTHER','answer_start':start,'answer_end':end,'answer_context':annotated or ''})
+        source_brands=[t['brand'] for t in data['targets'] if annotated and brand_hit(t,clean_text(annotated))]
+        sources.append({**identity,'answer_context_brands':'; '.join(source_brands),'url':url,'host':host(url),'title':c.get('title',''),'owner':owner[0] if owner else 'EXTERNAL_OR_OTHER','answer_start':start,'answer_end':end,'answer_context':annotated or ''})
         texts.setdefault(url,[]).append(clean_text(annotated or text))
-csvwrite(P/'observations.csv',observations,['engine','question_id','run','stage','status','brand','domain','state','brand_mention','own_domain_cited','own_urls','answer_passages'])
-csvwrite(P/'citations.csv',sources,['engine','question_id','run','stage','status','url','host','title','owner','answer_start','answer_end','answer_context'])
+csvwrite(P/'observations.csv',observations,['engine','question_id','run','stage','status','brand','domain','state','brand_mention','own_domain_cited','own_urls','answer_line','numbered_list_position','answer_passages'])
+csvwrite(P/'citations.csv',sources,['engine','question_id','run','stage','status','url','host','title','owner','answer_start','answer_end','answer_context_brands','answer_context'])
 # Genuine raw HTML lines are recorded only from the actual response snapshot.
 class Blocks(HTMLParser):
     def __init__(self): super().__init__(convert_charrefs=True); self.skip=0; self.block=[]; self.lines=[]
@@ -85,6 +91,13 @@ def fetch(url):
             if len(content)>3000000: return {**result,'status':'TOO_LARGE'}
             result['sha256_html']=hashlib.sha256(content).hexdigest()
             p=Blocks(); p.feed(content.decode(res.headers.get_content_charset() or 'utf-8',errors='replace'));p.flush()
+            entity_evidence=[]
+            for target in data['targets']:
+                found=[(n,m,b,s) for n,m,b,s in p.lines if brand_hit(target,s)]
+                if found:
+                    n,m,b,s=max(found,key=lambda z:len(words(z[3]) & words(' '.join(texts.get(url,[])))))
+                    entity_evidence.append(dict(brand=target['brand'],line_start=n[0],column_start=n[1],line_end=m[0],block=b,excerpt=' '.join(s.split()[:16])))
+            result['entity_evidence']=entity_evidence
             context=' '.join(texts.get(url,[])); tokens=words(context)
             if not tokens: return {**result,'status':'FETCHED_NO_ANNOTATED_CONTEXT'}
             hits=sorted(((len(tokens & words(s))/max(1,len(words(s))),n,m,block,s) for n,m,block,s in p.lines if len(tokens & words(s))>=3),reverse=True)
@@ -94,9 +107,9 @@ def fetch(url):
     except Exception as e: result['error']=str(e)[:200]
     return result
 if args.fetch:
-    unique=sorted(set(s['url'] for s in sources))
+    unique=sorted(set(s['url'] for s in sources if s['owner']!='EXTERNAL_OR_OTHER' or s['answer_context_brands']))
     prev={}
-    cache=P/'page_evidence.jsonl'
+    cache=P/'page_evidence_firms.jsonl'
     if cache.exists():
         for l in cache.read_text().splitlines():
             try: d=json.loads(l);prev[d['url']]=d
