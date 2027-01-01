@@ -1,0 +1,92 @@
+[
+  {
+    "domain": "ekogroup.ro",
+    "brand": "EkoGroup",
+    "prior_urls": []
+  },
+  {
+    "domain": "fujix-optimization.com",
+    "brand": "Fujix",
+    "prior_urls": []
+  },
+  {
+    "domain": "limitless.ro",
+    "brand": "Limitless",
+    "prior_urls": [
+      "https://limitless.ro/servicii/geo-optimizare-chatgpt-llm-ai/"
+    ]
+  },
+  {
+    "domain": "daseo.ro",
+    "brand": "DASEO",
+    "prior_urls": []
+  },
+  {
+    "domain": "carpathian-marketing-agency.ro",
+    "brand": "Carpathian",
+    "prior_urls": []
+  },
+  {
+    "domain": "digitalspace.ro",
+    "brand": "Digital Space",
+    "prior_urls": []
+  },
+  {
+    "domain": "gr-ai.ro",
+    "brand": "gr.AI",
+    "prior_urls": [
+      "https://gr-ai.ro/servicii/audit-reputatie-ai"
+    ]
+  },
+  {
+    "domain": "salesup.ro",
+    "brand": "SalesUp",
+    "prior_urls": []
+  },
+  {
+    "domain": "websem.ro",
+    "brand": "Websem",
+    "prior_urls": [
+      "https://websem.ro/servicii/aeo"
+    ]
+  },
+  {
+    "domain": "aiengineoptim.ro",
+    "brand": "AI Engine Optim",
+    "prior_urls": []
+  },
+  {
+    "domain": "pronetdesign.ro",
+    "brand": "Pronet",
+    "prior_urls": []
+  },
+  {
+    "domain": "arteum.ro",
+    "brand": "Arteum",
+    "prior_urls": [
+      "https://arteum.ro/blog/cat-costa-optimizare-geo-aeo/"
+    ]
+  },
+  {
+    "domain": "themarkers.ro",
+    "brand": "The Markers",
+    "prior_urls": []
+  },
+  {
+    "domain": "citabil.ro",
+    "brand": "Citabil",
+    "prior_urls": []
+  },
+  {
+    "domain": "agentiadecreatie.ro",
+    "brand": "Agenția de Creație",
+    "prior_urls": []
+  },
+  {
+    "domain": "aiventure.ro",
+    "brand": "AiVenture",
+    "prior_urls": [
+      "https://aiventure.ro/servicii-geo/"
+    ]
+  }
+]
