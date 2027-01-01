@@ -29,5 +29,22 @@
         "excerpt": "Serviciile includ audit GEO, strategie pe 12 luni, implementare tehnică, monitorizarea reputației în răspunsurile AI și analiză competitivă."
       }
     ]
+  },
+  {
+    "brand": "AiVenture",
+    "url": "https://aiventure.ro/servicii-geo/",
+    "hash": "b3dcbf83213704eb7f7e5107eec7a2e3f1c516d336504a7763b52e3fe4f66730",
+    "matches": [
+      {
+        "line": 233,
+        "column": 1650,
+        "excerpt": "Audit complet GEO și SEO pentru AI"
+      },
+      {
+        "line": 233,
+        "column": 1694,
+        "excerpt": "390 lei*"
+      }
+    ]
   }
 ]

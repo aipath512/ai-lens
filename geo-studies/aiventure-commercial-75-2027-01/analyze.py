@@ -6,10 +6,14 @@ from html.parser import HTMLParser
 P=pathlib.Path(__file__).resolve().parent
 ap=argparse.ArgumentParser(); ap.add_argument('--fetch',action='store_true'); args=ap.parse_args()
 data=json.loads((P/'input.json').read_text())
-raw=[]
-for l in (P/'raw.jsonl').read_text().splitlines():
-    try: raw.append(json.loads(l))
-    except ValueError: pass
+bykey={}
+for file in sorted((P/'raw').glob('batch-*.jsonl'))+[P/'raw.jsonl']:
+    if not file.exists(): continue
+    for l in file.read_text().splitlines():
+        try:
+            r=json.loads(l); bykey[(r['engine'],r['question_id'],r['run'])]=r
+        except (ValueError,KeyError): pass
+raw=list(bykey.values())
 def norm(s): return ''.join(c for c in unicodedata.normalize('NFKD',s.lower()) if not unicodedata.combining(c))
 def host(url): return (urllib.parse.urlsplit(url).hostname or '').lower().removeprefix('www.')
 def canonical(url):

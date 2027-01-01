@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://omniflux.ro/audit-gratuit/",
+    "error": "HTTP Error 503: Service Unavailable"
+  },
+  {
+    "url": "https://northform.ro/audit-gratuit/",
+    "hash": "4b4ee1856357cb8d0757af85951daf506016afa06ab4e1073eb4b5cae5196e96",
+    "retrieved_utc": "2027-01-01T02:17:20.478229+00:00",
+    "matches": []
+  },
+  {
+    "url": "https://www.goai.ro/verificare-vizibilitate-ai/",
+    "hash": "0bf356a542417c54dbcf0dc526caffee19812e9cef645a79bd77961bb3b9635a",
+    "retrieved_utc": "2027-01-01T02:17:20.871001+00:00",
+    "matches": [
+      {
+        "line": 7,
+        "column": 7,
+        "excerpt": "Verificare vizibilitate AI: test gratuit pentru site | GOAI"
+      }
+    ]
+  },
+  {
+    "url": "https://www.privatebrands.ro/concurenta",
+    "hash": "37ae97f2b61774e58255c864d9e1e7566aaa3e9ff32936e905492d5d25251df3",
+    "retrieved_utc": "2027-01-01T02:17:19.963269+00:00",
+    "matches": [
+      {
+        "line": 1,
+        "column": 298,
+        "excerpt": "Vizibilitate în ChatGPT față de concurență: test gratuit"
+      },
+      {
+        "line": 73,
+        "column": 11,
+        "excerpt": "E o verificare gratuită, numită în engleză „AI visibility checker”, care răspunde la o singură întrebare:"
+      }
+    ]
+  },
+  {
+    "url": "https://ahrefs.com/ai-visibility-checker/",
+    "hash": "a5316277df2327282a214fcf89b7132a5381505bb02488042d3494786aa1ed0e",
+    "retrieved_utc": "2027-01-01T02:17:17.974396+00:00",
+    "matches": []
+  }
+]

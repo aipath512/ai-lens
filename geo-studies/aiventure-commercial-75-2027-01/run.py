@@ -12,8 +12,9 @@ data=json.loads((P/'input.json').read_text())
 study=data['study']; endpoint='https://ai-lens.eu/api/geo-probe'
 out=P/'raw.jsonl'
 done=set()
-if out.exists():
-    for line in out.read_text().splitlines():
+for file in sorted((P/'raw').glob('batch-*.jsonl'))+[out]:
+    if not file.exists(): continue
+    for line in file.read_text().splitlines():
         try:
             r=json.loads(line); done.add((r['engine'],r['question_id'],r['run']))
         except (ValueError, KeyError): pass

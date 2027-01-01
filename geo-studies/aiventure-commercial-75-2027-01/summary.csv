@@ -1,0 +1,129 @@
+engine,stage,brand,attempts,valid,mentions,direct_citations,recommendation_candidates
+chatgpt,TOF,EkoGroup,75,75,0,0,0
+chatgpt,TOF,Fujix,75,75,0,0,0
+chatgpt,TOF,Limitless,75,75,0,0,0
+chatgpt,TOF,DASEO,75,75,0,0,0
+chatgpt,TOF,Carpathian,75,75,0,0,0
+chatgpt,TOF,Digital Space,75,75,0,0,0
+chatgpt,TOF,gr.AI,75,75,0,0,0
+chatgpt,TOF,SalesUp,75,75,0,0,0
+chatgpt,TOF,Websem,75,75,0,0,0
+chatgpt,TOF,AI Engine Optim,75,75,0,0,0
+chatgpt,TOF,Pronet,75,75,0,0,0
+chatgpt,TOF,Arteum,75,75,0,0,0
+chatgpt,TOF,The Markers,75,75,0,0,0
+chatgpt,TOF,Citabil,75,75,0,0,0
+chatgpt,TOF,Agenția de Creație,75,75,0,0,0
+chatgpt,TOF,AiVenture,75,75,0,0,0
+chatgpt,MOF,EkoGroup,75,75,0,0,0
+chatgpt,MOF,Fujix,75,75,0,0,0
+chatgpt,MOF,Limitless,75,75,1,0,0
+chatgpt,MOF,DASEO,75,75,0,0,0
+chatgpt,MOF,Carpathian,75,75,0,0,0
+chatgpt,MOF,Digital Space,75,75,0,0,0
+chatgpt,MOF,gr.AI,75,75,0,0,0
+chatgpt,MOF,SalesUp,75,75,0,1,0
+chatgpt,MOF,Websem,75,75,2,1,0
+chatgpt,MOF,AI Engine Optim,75,75,0,0,0
+chatgpt,MOF,Pronet,75,75,0,0,0
+chatgpt,MOF,Arteum,75,75,0,0,0
+chatgpt,MOF,The Markers,75,75,0,0,0
+chatgpt,MOF,Citabil,75,75,0,0,0
+chatgpt,MOF,Agenția de Creație,75,75,0,0,0
+chatgpt,MOF,AiVenture,75,75,2,3,0
+chatgpt,BOF,EkoGroup,75,75,3,3,0
+chatgpt,BOF,Fujix,75,75,1,0,0
+chatgpt,BOF,Limitless,75,75,6,1,1
+chatgpt,BOF,DASEO,75,75,8,8,0
+chatgpt,BOF,Carpathian,75,75,5,5,0
+chatgpt,BOF,Digital Space,75,75,0,0,0
+chatgpt,BOF,gr.AI,75,75,15,8,7
+chatgpt,BOF,SalesUp,75,75,1,0,0
+chatgpt,BOF,Websem,75,75,39,37,22
+chatgpt,BOF,AI Engine Optim,75,75,6,1,0
+chatgpt,BOF,Pronet,75,75,4,3,3
+chatgpt,BOF,Arteum,75,75,8,12,2
+chatgpt,BOF,The Markers,75,75,7,1,0
+chatgpt,BOF,Citabil,75,75,7,2,0
+chatgpt,BOF,Agenția de Creație,75,75,0,0,0
+chatgpt,BOF,AiVenture,75,75,21,37,10
+chatgpt,ALL,EkoGroup,225,225,3,3,0
+chatgpt,ALL,Fujix,225,225,1,0,0
+chatgpt,ALL,Limitless,225,225,7,1,1
+chatgpt,ALL,DASEO,225,225,8,8,0
+chatgpt,ALL,Carpathian,225,225,5,5,0
+chatgpt,ALL,Digital Space,225,225,0,0,0
+chatgpt,ALL,gr.AI,225,225,15,8,7
+chatgpt,ALL,SalesUp,225,225,1,1,0
+chatgpt,ALL,Websem,225,225,41,38,22
+chatgpt,ALL,AI Engine Optim,225,225,6,1,0
+chatgpt,ALL,Pronet,225,225,4,3,3
+chatgpt,ALL,Arteum,225,225,8,12,2
+chatgpt,ALL,The Markers,225,225,7,1,0
+chatgpt,ALL,Citabil,225,225,7,2,0
+chatgpt,ALL,Agenția de Creație,225,225,0,0,0
+chatgpt,ALL,AiVenture,225,225,23,40,10
+ai_mode,TOF,EkoGroup,25,25,0,0,0
+ai_mode,TOF,Fujix,25,25,0,0,0
+ai_mode,TOF,Limitless,25,25,0,0,0
+ai_mode,TOF,DASEO,25,25,0,0,0
+ai_mode,TOF,Carpathian,25,25,0,0,0
+ai_mode,TOF,Digital Space,25,25,0,0,0
+ai_mode,TOF,gr.AI,25,25,0,0,0
+ai_mode,TOF,SalesUp,25,25,0,0,0
+ai_mode,TOF,Websem,25,25,0,2,0
+ai_mode,TOF,AI Engine Optim,25,25,0,0,0
+ai_mode,TOF,Pronet,25,25,0,0,0
+ai_mode,TOF,Arteum,25,25,0,3,0
+ai_mode,TOF,The Markers,25,25,0,0,0
+ai_mode,TOF,Citabil,25,25,0,0,0
+ai_mode,TOF,Agenția de Creație,25,25,0,0,0
+ai_mode,TOF,AiVenture,25,25,0,4,0
+ai_mode,MOF,EkoGroup,25,25,0,0,0
+ai_mode,MOF,Fujix,25,25,0,0,0
+ai_mode,MOF,Limitless,25,25,0,1,0
+ai_mode,MOF,DASEO,25,25,0,0,0
+ai_mode,MOF,Carpathian,25,25,0,0,0
+ai_mode,MOF,Digital Space,25,25,0,0,0
+ai_mode,MOF,gr.AI,25,25,1,1,0
+ai_mode,MOF,SalesUp,25,25,0,0,0
+ai_mode,MOF,Websem,25,25,1,1,0
+ai_mode,MOF,AI Engine Optim,25,25,0,0,0
+ai_mode,MOF,Pronet,25,25,0,0,0
+ai_mode,MOF,Arteum,25,25,0,1,0
+ai_mode,MOF,The Markers,25,25,0,0,0
+ai_mode,MOF,Citabil,25,25,0,0,0
+ai_mode,MOF,Agenția de Creație,25,25,0,0,0
+ai_mode,MOF,AiVenture,25,25,2,4,0
+ai_mode,BOF,EkoGroup,25,25,0,0,0
+ai_mode,BOF,Fujix,25,25,0,1,0
+ai_mode,BOF,Limitless,25,25,7,3,0
+ai_mode,BOF,DASEO,25,25,0,0,0
+ai_mode,BOF,Carpathian,25,25,0,0,0
+ai_mode,BOF,Digital Space,25,25,0,0,0
+ai_mode,BOF,gr.AI,25,25,7,8,0
+ai_mode,BOF,SalesUp,25,25,0,0,0
+ai_mode,BOF,Websem,25,25,3,2,0
+ai_mode,BOF,AI Engine Optim,25,25,2,0,0
+ai_mode,BOF,Pronet,25,25,0,0,0
+ai_mode,BOF,Arteum,25,25,1,2,0
+ai_mode,BOF,The Markers,25,25,0,1,0
+ai_mode,BOF,Citabil,25,25,0,0,0
+ai_mode,BOF,Agenția de Creație,25,25,0,0,0
+ai_mode,BOF,AiVenture,25,25,10,9,2
+ai_mode,ALL,EkoGroup,75,75,0,0,0
+ai_mode,ALL,Fujix,75,75,0,1,0
+ai_mode,ALL,Limitless,75,75,7,4,0
+ai_mode,ALL,DASEO,75,75,0,0,0
+ai_mode,ALL,Carpathian,75,75,0,0,0
+ai_mode,ALL,Digital Space,75,75,0,0,0
+ai_mode,ALL,gr.AI,75,75,8,9,0
+ai_mode,ALL,SalesUp,75,75,0,0,0
+ai_mode,ALL,Websem,75,75,4,5,0
+ai_mode,ALL,AI Engine Optim,75,75,2,0,0
+ai_mode,ALL,Pronet,75,75,0,0,0
+ai_mode,ALL,Arteum,75,75,1,6,0
+ai_mode,ALL,The Markers,75,75,0,1,0
+ai_mode,ALL,Citabil,75,75,0,0,0
+ai_mode,ALL,Agenția de Creație,75,75,0,0,0
+ai_mode,ALL,AiVenture,75,75,12,17,2
