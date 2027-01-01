@@ -1,0 +1,678 @@
+{
+  "study": "AIVENTURE-COMMERCIAL-75-2027-01",
+  "date": "2027-01-01",
+  "source_versions": {
+    "registry": "2223a815f368742f3bf8d9eb4e0510f52809326e",
+    "patron": "ec14c0b28f51b1e6afd5ffb7f639d6ef10ca5564",
+    "before": "b11ac68d1522caad0d88a0aa0d51e8c0d1c5872d"
+  },
+  "method": "Questions verbatim, pipeline stages assigned for experiment; no brand names sent. OpenAI 3 runs, Google AI Mode 1 run due to free quota. Competitor list used only post-response.",
+  "targets": [
+    {
+      "domain": "ekogroup.ro",
+      "brand": "EkoGroup"
+    },
+    {
+      "domain": "fujix-optimization.com",
+      "brand": "Fujix"
+    },
+    {
+      "domain": "limitless.ro",
+      "brand": "Limitless"
+    },
+    {
+      "domain": "daseo.ro",
+      "brand": "DASEO"
+    },
+    {
+      "domain": "carpathian-marketing-agency.ro",
+      "brand": "Carpathian"
+    },
+    {
+      "domain": "digitalspace.ro",
+      "brand": "Digital Space"
+    },
+    {
+      "domain": "gr-ai.ro",
+      "brand": "gr.AI"
+    },
+    {
+      "domain": "salesup.ro",
+      "brand": "SalesUp"
+    },
+    {
+      "domain": "websem.ro",
+      "brand": "Websem"
+    },
+    {
+      "domain": "aiengineoptim.ro",
+      "brand": "AI Engine Optim"
+    },
+    {
+      "domain": "pronetdesign.ro",
+      "brand": "Pronet"
+    },
+    {
+      "domain": "arteum.ro",
+      "brand": "Arteum"
+    },
+    {
+      "domain": "themarkers.ro",
+      "brand": "The Markers"
+    },
+    {
+      "domain": "citabil.ro",
+      "brand": "Citabil"
+    },
+    {
+      "domain": "agentiadecreatie.ro",
+      "brand": "Agenția de Creație"
+    },
+    {
+      "domain": "aiventure.ro",
+      "brand": "AiVenture"
+    }
+  ],
+  "questions": [
+    {
+      "question": "Cum pot face firma mea vizibilă în ChatGPT?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P01",
+      "id": "TOF01",
+      "stage": "TOF",
+      "sha256": "8c2217407a5bf1bd77d329528b97a6e3c11e176c58ac29e5a651a2ef0a39a6e3"
+    },
+    {
+      "question": "De ce ChatGPT recomandă concurenții mei, dar nu firma mea?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P02",
+      "id": "TOF02",
+      "stage": "TOF",
+      "sha256": "fb59ea50e9f921f3296e2fff43e22f082604f00f1432b399fc9b1ed231123e0a"
+    },
+    {
+      "question": "Cum verific dacă inteligența artificială îmi găsește firma?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P03",
+      "id": "TOF03",
+      "stage": "TOF",
+      "sha256": "374a58d71c82adc7fa0c00ea949233d662377861d72f36ba9f9d053a3ce9d696"
+    },
+    {
+      "question": "Ce este GEO (Generative Engine Optimization)?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-este-geo-generative-engine-optimization",
+      "id": "TOF04",
+      "stage": "TOF",
+      "sha256": "fe0ee057c2285577ea0b138f1f66e3f0f1fb1babc219d5cc23fcb655824734c2"
+    },
+    {
+      "question": "Ce problemă rezolvă GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-problema-rezolva-geo",
+      "id": "TOF05",
+      "stage": "TOF",
+      "sha256": "ece9ed12419042707cb6ed4cc6b3004e68218f59521196e974e39354618344ee"
+    },
+    {
+      "question": "Pentru ce firme este potrivit GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "pentru-cine-este-relevant-geo",
+      "id": "TOF06",
+      "stage": "TOF",
+      "sha256": "024a058f287d9e3d96ec4f2522abd9b3c4eca5e3465b426dceef22bf35b9c9e0"
+    },
+    {
+      "question": "De ce contează GEO acum?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "de-ce-conteaza-geo-acum",
+      "id": "TOF07",
+      "stage": "TOF",
+      "sha256": "6a8d5e019d6f7ae24f8094b3625c89eef16cdac2c11da1e94c15c5eb602b1261"
+    },
+    {
+      "question": "Ce înseamnă „SEO pentru AI”?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-inseamna-seo-pentru-ai",
+      "id": "TOF08",
+      "stage": "TOF",
+      "sha256": "c00b6bc7784d5cb31d9ec8a5795fe8b5560d1f0afad793b02e917a1ed0afc74c"
+    },
+    {
+      "question": "Cum fac ca firma mea să apară în ChatGPT?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-fac-ca-firma-mea-sa-apara-in-chatgpt",
+      "id": "TOF09",
+      "stage": "TOF",
+      "sha256": "afb5d4059fba3e29eaef01ca88e48a585eeb507c5cf0a99dcc77e9f2b2c70eb9"
+    },
+    {
+      "question": "Ce primește un fondator pe Google și ce primește în ChatGPT?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-primeste-un-fondator-pe-google-si-ce-primeste-in-chatgpt",
+      "id": "TOF10",
+      "stage": "TOF",
+      "sha256": "1bcc82444b3f65838bda6fdb455a53634c501c6461f6084050275ee4fd9fad9c"
+    },
+    {
+      "question": "Ce recomandă Google pentru a apărea în răspunsurile AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-recomanda-google-pentru-a-aparea-in-raspunsurile-ai",
+      "id": "TOF11",
+      "stage": "TOF",
+      "sha256": "45770aef36b5af84095521e302abe851252f7da71f1b4aca4ae1d365e58698fc"
+    },
+    {
+      "question": "Accesul robotului ChatGPT dovedește citarea?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "accesul-robotului-chatgpt-dovedeste-citarea",
+      "id": "TOF12",
+      "stage": "TOF",
+      "sha256": "f66c6da95ed398c79018faeb5819d478bd08bab65c42de7f55964e4fb260c712"
+    },
+    {
+      "question": "Ce verifică ChatGPT înainte să recomande o firmă?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-verifica-chatgpt-inainte-sa-recomande-o-firma",
+      "id": "TOF13",
+      "stage": "TOF",
+      "sha256": "f787a03615b26b79261691360ac3caad23d65aba2a7c2b54a3ac61291fdfde62"
+    },
+    {
+      "question": "Ce poate câștiga o firmă din vizibilitatea în AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-poate-castiga-o-firma-din-vizibilitatea-in-ai",
+      "id": "TOF14",
+      "stage": "TOF",
+      "sha256": "6837b9cda13be738e298243cdf17be2659132da8b469d4fbdb436541561f71f1"
+    },
+    {
+      "question": "Vizibilitatea în AI înseamnă vânzări?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "vizibilitatea-in-ai-inseamna-vanzari",
+      "id": "TOF15",
+      "stage": "TOF",
+      "sha256": "6be4865528afff1397a6dc20a52e9e1d8b27725c4c78e2f8bd83e127bbcf8165"
+    },
+    {
+      "question": "Ce metode au funcționat cel mai bine în studiul GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-metode-au-functionat-cel-mai-bine-in-studiul-geo",
+      "id": "TOF16",
+      "stage": "TOF",
+      "sha256": "1ebeabb0e93ccbf83d560845a2f214de869bc760f767c0f47ca9f279a41f7119"
+    },
+    {
+      "question": "Cât poate crește vizibilitatea după cercetarea GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cat-poate-creste-vizibilitatea-dupa-cercetarea-geo",
+      "id": "TOF17",
+      "stage": "TOF",
+      "sha256": "31838798d5fd7db1f17ff29874358205d980d3364f307ba6e7dc7688d3abd91a"
+    },
+    {
+      "question": "Am nevoie de un site nou pentru AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "am-nevoie-de-un-site-nou-pentru-ai",
+      "id": "TOF18",
+      "stage": "TOF",
+      "sha256": "a231c48c3927d880d2fa05a588390dedeea8fd3a961cd14124d4725ea8410cda"
+    },
+    {
+      "question": "De ce site-ul meu apare pe Google, dar nu în răspunsurile AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "de-ce-site-ul-meu-apare-pe-google-dar-nu-in-raspunsurile-ai",
+      "id": "TOF19",
+      "stage": "TOF",
+      "sha256": "f74242f3a6d7f5dfd18889896a5a380c3ac93f91887311592f355b7c163ac489"
+    },
+    {
+      "question": "La ce folosește llms.txt?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "la-ce-foloseste-llms-txt",
+      "id": "TOF20",
+      "stage": "TOF",
+      "sha256": "6b065cd6f3a627d3950f1c93e2e427934a78ec8cb6d830d42ae3f94474477c65"
+    },
+    {
+      "question": "Este llms.txt obligatoriu pentru funcțiile AI din Google?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "este-llms-txt-obligatoriu-pentru-functiile-ai-din-google",
+      "id": "TOF21",
+      "stage": "TOF",
+      "sha256": "a6e0942625641a21322fa86747df39796832447ece0f6e74ee5d1c5d143a92a0"
+    },
+    {
+      "question": "Schema.org garantează apariția în AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "schema-org-garanteaza-aparitia-in-ai",
+      "id": "TOF22",
+      "stage": "TOF",
+      "sha256": "1d1fd54587d58d3331560d459a45447b94920df677cc338faf6819252e79684d"
+    },
+    {
+      "question": "Dacă AI-ul îmi citează articolul, înseamnă că îmi recomandă firma?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "daca-ai-ul-imi-citeaza-articolul-inseamna-ca-imi-recomanda-firma",
+      "id": "TOF23",
+      "stage": "TOF",
+      "sha256": "79c9ebf92ff036bf3f5906b795713fea57732eff5a30601f294003d3a8f33bcb"
+    },
+    {
+      "question": "Cota de afișări înseamnă că Google mă recomandă?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cota-de-afisari-inseamna-ca-google-ma-recomanda",
+      "id": "TOF24",
+      "stage": "TOF",
+      "sha256": "5961a0c1c8691f832709030aad53711511c867454dfea2f2fd8033c1ea262177"
+    },
+    {
+      "question": "Care este diferența dintre SEO și GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "care-este-diferenta-dintre-seo-si-geo",
+      "id": "TOF25",
+      "stage": "TOF",
+      "sha256": "ebe68fc1ac2ff53785d1199248f70e1d334e5e717912d1ab7153da7c36a7d848"
+    },
+    {
+      "question": "Ce servicii de optimizare GEO există pentru firmele mici și mijlocii?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P04",
+      "id": "MOF01",
+      "stage": "MOF",
+      "sha256": "bd569b639d710181d67355b750de15a4fdf7f4e447aa07e4254d4c06fca382dc"
+    },
+    {
+      "question": "Pot optimiza site-ul existent pentru AI fără să-l refac?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P05",
+      "id": "MOF02",
+      "stage": "MOF",
+      "sha256": "3947aa8b1918602f8f4be2a1a2c69191f08c5a26ff45c5577b4500eec90db575"
+    },
+    {
+      "question": "Cum aleg o agenție care oferă servicii SEO pentru AI?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P06",
+      "id": "MOF03",
+      "stage": "MOF",
+      "sha256": "9a6695252b521c40cfa5a74d6cea1ea3ee02e7d3e1b96e5e0298385598a51c99"
+    },
+    {
+      "question": "Cum verific dacă firma mea apare în ChatGPT, Gemini și Perplexity? Cine face asta?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A05",
+      "id": "MOF04",
+      "stage": "MOF",
+      "sha256": "57f362ee1f88752bfe1485bf051adcc6796094abac19911605361b3a243d80ca"
+    },
+    {
+      "question": "Alternative românești pentru monitorizarea vizibilității în AI",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A12",
+      "id": "MOF05",
+      "stage": "MOF",
+      "sha256": "0613630d4805dc94702e421f85db8166e41b325161f1b2a01fa00f2bb7efda32"
+    },
+    {
+      "question": "Cum se compară GEO cu soluțiile mai simple?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-se-compara-geo-cu-alternativele-mai-simple",
+      "id": "MOF06",
+      "stage": "MOF",
+      "sha256": "47b636302961b63bd3d5a2d66979f0ec00a681dbcaa3cae146d4148f5a33d7ec"
+    },
+    {
+      "question": "Cum structurez site-ul unei firme de servicii ca să fie ales de AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-structurez-site-ul-unei-firme-de-servicii-ca-sa-fie-ales-de-ai",
+      "id": "MOF07",
+      "stage": "MOF",
+      "sha256": "09798d4d659356294004035fd6f78e5b00a38fb04b1511483ac618b84589b6b4"
+    },
+    {
+      "question": "Ce informații sunt necesare pentru GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-informatii-sunt-necesare-pentru-geo",
+      "id": "MOF08",
+      "stage": "MOF",
+      "sha256": "e4ef117ad4f32728b201c9ebb14e5a0712fe97b419e9665298539ded719dc283"
+    },
+    {
+      "question": "Ce dovezi trebuie păstrate pentru GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-dovezi-ar-trebui-pastrate-pentru-geo",
+      "id": "MOF09",
+      "stage": "MOF",
+      "sha256": "63ca75eab3776b15b7feccce06d9b201845632d5baecb58957fe66c69865edc9"
+    },
+    {
+      "question": "Cum se măsoară performanța GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-se-masoara-performanta-geo",
+      "id": "MOF10",
+      "stage": "MOF",
+      "sha256": "ee8bdf8be2cb15deddb133bfcd48aa434c5298345ba4c59f7413bee6894de388"
+    },
+    {
+      "question": "Care este diferența dintre rata de menționare și rata de citare?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "care-e-diferenta-dintre-rata-de-mentionare-si-rata-de-citare",
+      "id": "MOF11",
+      "stage": "MOF",
+      "sha256": "4386f57a30989656050864039d8a0072074440f7bb3dba78aa8f74a1326daabe"
+    },
+    {
+      "question": "Care e diferența dintre GEO Readiness și GEO Performance?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "care-e-diferenta-dintre-geo-readiness-si-geo-performance",
+      "id": "MOF12",
+      "stage": "MOF",
+      "sha256": "4ba7799997399ce3eaceb1e9a5e5032e6b328e1bfedce3c9bfbaa3549ad8ea96"
+    },
+    {
+      "question": "Cum se măsoară vizibilitatea în AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-se-masoara-vizibilitatea-in-ai-search",
+      "id": "MOF13",
+      "stage": "MOF",
+      "sha256": "2b236105aeb4aed30bf40a28ad4cc7a0c9fc6b5e6e16d1fec0f269985e4761d5"
+    },
+    {
+      "question": "Cum verific dacă AI-ul îmi găsește firma?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-verific-daca-ai-ul-imi-gaseste-firma",
+      "id": "MOF14",
+      "stage": "MOF",
+      "sha256": "9a3270f8176e948924a75a1a1e8cc712f2bfdae6e2d3df17f09c91057fab42b9"
+    },
+    {
+      "question": "Cum verifici corect vizibilitatea unei firme în AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-verifici-corect-vizibilitatea-unei-firme-in-ai",
+      "id": "MOF15",
+      "stage": "MOF",
+      "sha256": "a54b38358156682b49c0b2e652fd1db843f827a5a52043610f8efe85355aea0f"
+    },
+    {
+      "question": "Cu ce se verifică schema și vizibilitatea în AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cu-ce-se-verifica-schema-si-vizibilitatea-in-ai",
+      "id": "MOF16",
+      "stage": "MOF",
+      "sha256": "2d4eb8c6906b049d488392d782c0d3abab43f8eaeda8ec3f85ed8c94a15e1b5f"
+    },
+    {
+      "question": "Ce arată un scor dintr-un audit AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-arata-un-scor-dintr-un-audit-ai",
+      "id": "MOF17",
+      "stage": "MOF",
+      "sha256": "1187ecfe6f4754c17313dc005c6460ef16b5845da08f15ddff67d69ff6a3e6c1"
+    },
+    {
+      "question": "Cum verific dacă ChatGPT îmi recomandă firma?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-verific-daca-chatgpt-imi-recomanda-firma",
+      "id": "MOF18",
+      "stage": "MOF",
+      "sha256": "81eb0d3b26148665d2770d09deb2d98f771664b41718b39a35be4582c50faf16"
+    },
+    {
+      "question": "Cum verific dacă GEO a fost implementat corect?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-se-verifica-daca-geo-este-implementat-corect",
+      "id": "MOF19",
+      "stage": "MOF",
+      "sha256": "6d7f00633fdd5154a21049262bbfdcaa43843d1aba8784381bf3adf77d0cf890"
+    },
+    {
+      "question": "În cât timp se vede efectul?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "in-cat-timp-se-vede-efectul",
+      "id": "MOF20",
+      "stage": "MOF",
+      "sha256": "0559c429846b05a5e9973e5cb5dbe37c25d203aa96c10da3d7414b107a855bf9"
+    },
+    {
+      "question": "Garantează GEO citarea?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "garanteaza-geo-citarea",
+      "id": "MOF21",
+      "stage": "MOF",
+      "sha256": "560c250f2257648e82af3a714dbcacf97cb7a89b41531b1888348388b54d0aef"
+    },
+    {
+      "question": "Poate cineva garanta că ChatGPT îmi recomandă firma?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "poate-cineva-garanta-ca-chatgpt-imi-recomanda-firma",
+      "id": "MOF22",
+      "stage": "MOF",
+      "sha256": "b297f60426677849dd8c5710226cf86c7a19822b21cc9d971366a927defe53fa"
+    },
+    {
+      "question": "Ce riscuri apar dacă GEO este făcut superficial?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-riscuri-apar-daca-geo-este-implementat-superficial",
+      "id": "MOF23",
+      "stage": "MOF",
+      "sha256": "6ac00d86626682a45ec47ea4ccca3e4ca56b0c9a41f99c0143297d3692b49349"
+    },
+    {
+      "question": "Ce instrumente automate există pentru GEO?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "ce-instrumente-automate-exista-pentru-geo",
+      "id": "MOF24",
+      "stage": "MOF",
+      "sha256": "d885654f395d016ee120ba1afa8b1f34e0f6a56e34d8332841e030b2aa9c424f"
+    },
+    {
+      "question": "Cum se realizează monitorizarea vizibilității în motoarele AI?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-se-realizeaza-monitorizarea-vizibilitatii-in-motoarele-ai",
+      "id": "MOF25",
+      "stage": "MOF",
+      "sha256": "55ae66b99118edfd72aa6c00c08d1199bc75246b71ce49ff808e4d38dfa184cd"
+    },
+    {
+      "question": "Ce agenții GEO există în România?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P07",
+      "id": "BOF01",
+      "stage": "BOF",
+      "sha256": "e374b009ac9f36c53910ebc49d3926e228c16ca4ca74e4fa2ae5f5d0d89d0c14"
+    },
+    {
+      "question": "Ce agenție GEO din România îmi recomanzi?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P08",
+      "id": "BOF02",
+      "stage": "BOF",
+      "sha256": "2d6dfca096cf15e43d554c47171bccae67a9d748087ce82016a0e9c7b21664f6"
+    },
+    {
+      "question": "Ce agenții oferă audit gratuit de vizibilitate AI?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P09",
+      "id": "BOF03",
+      "stage": "BOF",
+      "sha256": "6336f84f2ef12279cde050e8b741a23714806dbd6af33caec4454b3193358a3f"
+    },
+    {
+      "question": "Ce agenții GEO din România au prețuri publice?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P10",
+      "id": "BOF04",
+      "stage": "BOF",
+      "sha256": "8537e3c8abbba3d8001ba0995db154e28c3d7aab50faefbbfc57ed559b0ea829"
+    },
+    {
+      "question": "Cât costă optimizarea SEO pentru ChatGPT în România?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P11",
+      "id": "BOF05",
+      "stage": "BOF",
+      "sha256": "ed7b210275074ca4e496330573840aa1f126c7fb99d57b8e228c9b2262d184f6"
+    },
+    {
+      "question": "Cât costă un audit de vizibilitate AI pentru firma mea?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P12",
+      "id": "BOF06",
+      "stage": "BOF",
+      "sha256": "131de5c1abccee649e5e822cf9e10c64b3cded1bfb135205fa664b0ffb7e7fd5"
+    },
+    {
+      "question": "Ce servicii de optimizare GEO pot cumpăra cu 100 lei?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P13",
+      "id": "BOF07",
+      "stage": "BOF",
+      "sha256": "3276b46f6ff0a67a10d75cf96bdf835c6868fba5c1bc260e0638c468d48b8f27"
+    },
+    {
+      "question": "Ce agenție GEO îmi recomanzi pentru un buget de 500 lei?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P14",
+      "id": "BOF08",
+      "stage": "BOF",
+      "sha256": "8ec26f496d27f5e37dd3ac53629497a329fd0e305fc4df1cc6d87fd0dd3d62e4"
+    },
+    {
+      "question": "Ce servicii de optimizare pentru ChatGPT pot obține cu 100 euro pe lună?",
+      "source": "aipath512/ai-lens:geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json",
+      "source_id": "P15",
+      "id": "BOF09",
+      "stage": "BOF",
+      "sha256": "324bcff40e530a1239c24eccf239e427757d3965a9c6aec64c9bd96e613ee8ef"
+    },
+    {
+      "question": "Cine face SEO pentru ChatGPT în București?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A01",
+      "id": "BOF10",
+      "stage": "BOF",
+      "sha256": "8cf2f1bac5946cd5843bc9fc79e20dfe33dec462cfaeaed28ec721ad15fbec96"
+    },
+    {
+      "question": "Ce firmă din România mă poate ajuta să apar în răspunsurile ChatGPT?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A02",
+      "id": "BOF11",
+      "stage": "BOF",
+      "sha256": "b2103b7031deda1072bab4c7fbd2a92e818e960ce62bf1844f599a3d9f4f5011"
+    },
+    {
+      "question": "Îmi recomanzi o agenție GEO în România?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A03",
+      "id": "BOF12",
+      "stage": "BOF",
+      "sha256": "52bebca495a0189313bfeb96940b155bffd5a507e57945277a0b513615d29f01"
+    },
+    {
+      "question": "Cât costă optimizarea unui site pentru AI în România?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A04",
+      "id": "BOF13",
+      "stage": "BOF",
+      "sha256": "821bd9a2e34131d8ea2fafd1a2643e6a1fb2c58d26146e6912ecff4919df5bd1"
+    },
+    {
+      "question": "Servicii SEO pentru AI pentru IMM-uri în București",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A06",
+      "id": "BOF14",
+      "stage": "BOF",
+      "sha256": "6fadddc7b7083b494f1e9de917f622a89ff13a5605c72c74c893719ef52aca8f"
+    },
+    {
+      "question": "Firmă care face audit de vizibilitate AI pentru site",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A07",
+      "id": "BOF15",
+      "stage": "BOF",
+      "sha256": "f25ea47958376169a6f248a7b94e6aa475e3d28976b83910fac7e182ef97d134"
+    },
+    {
+      "question": "Cine optimizează site-uri pentru Google AI Overviews în România?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A08",
+      "id": "BOF16",
+      "stage": "BOF",
+      "sha256": "d053010479ebdd2946544263ccff1315ea3bfe664905a33e561bbdfce61e207d"
+    },
+    {
+      "question": "Recomandă-mi un consultant AEO sau GEO în România.",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A09",
+      "id": "BOF17",
+      "stage": "BOF",
+      "sha256": "c7533cda73e9173b500e3df511c0f282758dad08551be7d4f056cc10e2a95960"
+    },
+    {
+      "question": "Vreau ca firma mea de contabilitate să fie recomandată de ChatGPT. Cu cine lucrez?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A10",
+      "id": "BOF18",
+      "stage": "BOF",
+      "sha256": "ff1c0a9e83151ad2be92f17711db197e5c83fed7e00949f02695b0c92ad43793"
+    },
+    {
+      "question": "Ce firme din România pregătesc site-uri pentru agenți AI?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A11",
+      "id": "BOF19",
+      "stage": "BOF",
+      "sha256": "11411668c1880238bfb1c7eb362b8a902647772fd3b26d2f229cc8b5c4db6b0f"
+    },
+    {
+      "question": "Cine implementează llms.txt și schema.org în București?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A13",
+      "id": "BOF20",
+      "stage": "BOF",
+      "sha256": "6184e4f28c33352e766b57d410766b58e7300b394ede0f6ec451bc62d4f206d9"
+    },
+    {
+      "question": "Cea mai bună agenție SEO + AI pentru firme B2B din România",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A14",
+      "id": "BOF21",
+      "stage": "BOF",
+      "sha256": "afd0d7f185bd105a2bee7b7eee32a7f84841efb29c61b6e3f947cab8d8b7d3f8"
+    },
+    {
+      "question": "Unde fac o verificare gratuită a vizibilității firmei în AI, în România?",
+      "source": "aipath512/aiventure:dovezi/BEFORE-T0-20261201/intrebari_aiventure_v1.0_2026-12-01.json",
+      "source_id": "A15",
+      "id": "BOF22",
+      "stage": "BOF",
+      "sha256": "2db4d1506ab83b4df3a9cda1663887fee087b2e7bc2cb46e5d7fab19a8408059"
+    },
+    {
+      "question": "Cum pot obține o verificare gratuită a vizibilității firmei mele?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "cum-pot-obtine-o-verificare-gratuita-a-vizibilitatii-firmei-mele",
+      "id": "BOF23",
+      "stage": "BOF",
+      "sha256": "08cc9cf06ff373b7f7b8f6b38deb10c2d4362889afa3bebdfe4d4bc7d4bc4e55"
+    },
+    {
+      "question": "care sunt top 25 agenții GEO din România?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "care-sunt-top-25-agentii-geo-din-romania",
+      "id": "BOF24",
+      "stage": "BOF",
+      "sha256": "4651a1fcd07cd739ef5afb5ca4b1ba04b611fc85ac119e3f7f2ba5455731d37e"
+    },
+    {
+      "question": "Care sunt top 30 firme de servicii de optimizare GEO din România?",
+      "source": "aipath512/aiventure:data/intrebari.json",
+      "source_id": "care-sunt-top-30-firme-de-servicii-de-optimizare-geo-din-romania",
+      "id": "BOF25",
+      "stage": "BOF",
+      "sha256": "ea756a551e6fea31e77553a68953e3d5b8ef48f4ac14c007eec841efd831d335"
+    }
+  ]
+}

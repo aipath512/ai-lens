@@ -38,7 +38,7 @@
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.11.0';
+const VERSION = '1.12.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -147,7 +147,310 @@ const robotIds = (run) => { const k = dayNumber(run) % 3; return [`R${2 * k + 1}
 const todayRun = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/-/g, ''));
 
 // study → frozen questions + hard cap of stored ChatGPT calls (unchanged from v1.1)
+const ALLOWED_COMMERCIAL_75 = new Map([
+  [
+    "8c2217407a5bf1bd77d329528b97a6e3c11e176c58ac29e5a651a2ef0a39a6e3",
+    "TOF01"
+  ],
+  [
+    "fb59ea50e9f921f3296e2fff43e22f082604f00f1432b399fc9b1ed231123e0a",
+    "TOF02"
+  ],
+  [
+    "374a58d71c82adc7fa0c00ea949233d662377861d72f36ba9f9d053a3ce9d696",
+    "TOF03"
+  ],
+  [
+    "fe0ee057c2285577ea0b138f1f66e3f0f1fb1babc219d5cc23fcb655824734c2",
+    "TOF04"
+  ],
+  [
+    "ece9ed12419042707cb6ed4cc6b3004e68218f59521196e974e39354618344ee",
+    "TOF05"
+  ],
+  [
+    "024a058f287d9e3d96ec4f2522abd9b3c4eca5e3465b426dceef22bf35b9c9e0",
+    "TOF06"
+  ],
+  [
+    "6a8d5e019d6f7ae24f8094b3625c89eef16cdac2c11da1e94c15c5eb602b1261",
+    "TOF07"
+  ],
+  [
+    "c00b6bc7784d5cb31d9ec8a5795fe8b5560d1f0afad793b02e917a1ed0afc74c",
+    "TOF08"
+  ],
+  [
+    "afb5d4059fba3e29eaef01ca88e48a585eeb507c5cf0a99dcc77e9f2b2c70eb9",
+    "TOF09"
+  ],
+  [
+    "1bcc82444b3f65838bda6fdb455a53634c501c6461f6084050275ee4fd9fad9c",
+    "TOF10"
+  ],
+  [
+    "45770aef36b5af84095521e302abe851252f7da71f1b4aca4ae1d365e58698fc",
+    "TOF11"
+  ],
+  [
+    "f66c6da95ed398c79018faeb5819d478bd08bab65c42de7f55964e4fb260c712",
+    "TOF12"
+  ],
+  [
+    "f787a03615b26b79261691360ac3caad23d65aba2a7c2b54a3ac61291fdfde62",
+    "TOF13"
+  ],
+  [
+    "6837b9cda13be738e298243cdf17be2659132da8b469d4fbdb436541561f71f1",
+    "TOF14"
+  ],
+  [
+    "6be4865528afff1397a6dc20a52e9e1d8b27725c4c78e2f8bd83e127bbcf8165",
+    "TOF15"
+  ],
+  [
+    "1ebeabb0e93ccbf83d560845a2f214de869bc760f767c0f47ca9f279a41f7119",
+    "TOF16"
+  ],
+  [
+    "31838798d5fd7db1f17ff29874358205d980d3364f307ba6e7dc7688d3abd91a",
+    "TOF17"
+  ],
+  [
+    "a231c48c3927d880d2fa05a588390dedeea8fd3a961cd14124d4725ea8410cda",
+    "TOF18"
+  ],
+  [
+    "f74242f3a6d7f5dfd18889896a5a380c3ac93f91887311592f355b7c163ac489",
+    "TOF19"
+  ],
+  [
+    "6b065cd6f3a627d3950f1c93e2e427934a78ec8cb6d830d42ae3f94474477c65",
+    "TOF20"
+  ],
+  [
+    "a6e0942625641a21322fa86747df39796832447ece0f6e74ee5d1c5d143a92a0",
+    "TOF21"
+  ],
+  [
+    "1d1fd54587d58d3331560d459a45447b94920df677cc338faf6819252e79684d",
+    "TOF22"
+  ],
+  [
+    "79c9ebf92ff036bf3f5906b795713fea57732eff5a30601f294003d3a8f33bcb",
+    "TOF23"
+  ],
+  [
+    "5961a0c1c8691f832709030aad53711511c867454dfea2f2fd8033c1ea262177",
+    "TOF24"
+  ],
+  [
+    "ebe68fc1ac2ff53785d1199248f70e1d334e5e717912d1ab7153da7c36a7d848",
+    "TOF25"
+  ],
+  [
+    "bd569b639d710181d67355b750de15a4fdf7f4e447aa07e4254d4c06fca382dc",
+    "MOF01"
+  ],
+  [
+    "3947aa8b1918602f8f4be2a1a2c69191f08c5a26ff45c5577b4500eec90db575",
+    "MOF02"
+  ],
+  [
+    "9a6695252b521c40cfa5a74d6cea1ea3ee02e7d3e1b96e5e0298385598a51c99",
+    "MOF03"
+  ],
+  [
+    "57f362ee1f88752bfe1485bf051adcc6796094abac19911605361b3a243d80ca",
+    "MOF04"
+  ],
+  [
+    "0613630d4805dc94702e421f85db8166e41b325161f1b2a01fa00f2bb7efda32",
+    "MOF05"
+  ],
+  [
+    "47b636302961b63bd3d5a2d66979f0ec00a681dbcaa3cae146d4148f5a33d7ec",
+    "MOF06"
+  ],
+  [
+    "09798d4d659356294004035fd6f78e5b00a38fb04b1511483ac618b84589b6b4",
+    "MOF07"
+  ],
+  [
+    "e4ef117ad4f32728b201c9ebb14e5a0712fe97b419e9665298539ded719dc283",
+    "MOF08"
+  ],
+  [
+    "63ca75eab3776b15b7feccce06d9b201845632d5baecb58957fe66c69865edc9",
+    "MOF09"
+  ],
+  [
+    "ee8bdf8be2cb15deddb133bfcd48aa434c5298345ba4c59f7413bee6894de388",
+    "MOF10"
+  ],
+  [
+    "4386f57a30989656050864039d8a0072074440f7bb3dba78aa8f74a1326daabe",
+    "MOF11"
+  ],
+  [
+    "4ba7799997399ce3eaceb1e9a5e5032e6b328e1bfedce3c9bfbaa3549ad8ea96",
+    "MOF12"
+  ],
+  [
+    "2b236105aeb4aed30bf40a28ad4cc7a0c9fc6b5e6e16d1fec0f269985e4761d5",
+    "MOF13"
+  ],
+  [
+    "9a3270f8176e948924a75a1a1e8cc712f2bfdae6e2d3df17f09c91057fab42b9",
+    "MOF14"
+  ],
+  [
+    "a54b38358156682b49c0b2e652fd1db843f827a5a52043610f8efe85355aea0f",
+    "MOF15"
+  ],
+  [
+    "2d4eb8c6906b049d488392d782c0d3abab43f8eaeda8ec3f85ed8c94a15e1b5f",
+    "MOF16"
+  ],
+  [
+    "1187ecfe6f4754c17313dc005c6460ef16b5845da08f15ddff67d69ff6a3e6c1",
+    "MOF17"
+  ],
+  [
+    "81eb0d3b26148665d2770d09deb2d98f771664b41718b39a35be4582c50faf16",
+    "MOF18"
+  ],
+  [
+    "6d7f00633fdd5154a21049262bbfdcaa43843d1aba8784381bf3adf77d0cf890",
+    "MOF19"
+  ],
+  [
+    "0559c429846b05a5e9973e5cb5dbe37c25d203aa96c10da3d7414b107a855bf9",
+    "MOF20"
+  ],
+  [
+    "560c250f2257648e82af3a714dbcacf97cb7a89b41531b1888348388b54d0aef",
+    "MOF21"
+  ],
+  [
+    "b297f60426677849dd8c5710226cf86c7a19822b21cc9d971366a927defe53fa",
+    "MOF22"
+  ],
+  [
+    "6ac00d86626682a45ec47ea4ccca3e4ca56b0c9a41f99c0143297d3692b49349",
+    "MOF23"
+  ],
+  [
+    "d885654f395d016ee120ba1afa8b1f34e0f6a56e34d8332841e030b2aa9c424f",
+    "MOF24"
+  ],
+  [
+    "55ae66b99118edfd72aa6c00c08d1199bc75246b71ce49ff808e4d38dfa184cd",
+    "MOF25"
+  ],
+  [
+    "e374b009ac9f36c53910ebc49d3926e228c16ca4ca74e4fa2ae5f5d0d89d0c14",
+    "BOF01"
+  ],
+  [
+    "2d6dfca096cf15e43d554c47171bccae67a9d748087ce82016a0e9c7b21664f6",
+    "BOF02"
+  ],
+  [
+    "6336f84f2ef12279cde050e8b741a23714806dbd6af33caec4454b3193358a3f",
+    "BOF03"
+  ],
+  [
+    "8537e3c8abbba3d8001ba0995db154e28c3d7aab50faefbbfc57ed559b0ea829",
+    "BOF04"
+  ],
+  [
+    "ed7b210275074ca4e496330573840aa1f126c7fb99d57b8e228c9b2262d184f6",
+    "BOF05"
+  ],
+  [
+    "131de5c1abccee649e5e822cf9e10c64b3cded1bfb135205fa664b0ffb7e7fd5",
+    "BOF06"
+  ],
+  [
+    "3276b46f6ff0a67a10d75cf96bdf835c6868fba5c1bc260e0638c468d48b8f27",
+    "BOF07"
+  ],
+  [
+    "8ec26f496d27f5e37dd3ac53629497a329fd0e305fc4df1cc6d87fd0dd3d62e4",
+    "BOF08"
+  ],
+  [
+    "324bcff40e530a1239c24eccf239e427757d3965a9c6aec64c9bd96e613ee8ef",
+    "BOF09"
+  ],
+  [
+    "8cf2f1bac5946cd5843bc9fc79e20dfe33dec462cfaeaed28ec721ad15fbec96",
+    "BOF10"
+  ],
+  [
+    "b2103b7031deda1072bab4c7fbd2a92e818e960ce62bf1844f599a3d9f4f5011",
+    "BOF11"
+  ],
+  [
+    "52bebca495a0189313bfeb96940b155bffd5a507e57945277a0b513615d29f01",
+    "BOF12"
+  ],
+  [
+    "821bd9a2e34131d8ea2fafd1a2643e6a1fb2c58d26146e6912ecff4919df5bd1",
+    "BOF13"
+  ],
+  [
+    "6fadddc7b7083b494f1e9de917f622a89ff13a5605c72c74c893719ef52aca8f",
+    "BOF14"
+  ],
+  [
+    "f25ea47958376169a6f248a7b94e6aa475e3d28976b83910fac7e182ef97d134",
+    "BOF15"
+  ],
+  [
+    "d053010479ebdd2946544263ccff1315ea3bfe664905a33e561bbdfce61e207d",
+    "BOF16"
+  ],
+  [
+    "c7533cda73e9173b500e3df511c0f282758dad08551be7d4f056cc10e2a95960",
+    "BOF17"
+  ],
+  [
+    "ff1c0a9e83151ad2be92f17711db197e5c83fed7e00949f02695b0c92ad43793",
+    "BOF18"
+  ],
+  [
+    "11411668c1880238bfb1c7eb362b8a902647772fd3b26d2f229cc8b5c4db6b0f",
+    "BOF19"
+  ],
+  [
+    "6184e4f28c33352e766b57d410766b58e7300b394ede0f6ec451bc62d4f206d9",
+    "BOF20"
+  ],
+  [
+    "afd0d7f185bd105a2bee7b7eee32a7f84841efb29c61b6e3f947cab8d8b7d3f8",
+    "BOF21"
+  ],
+  [
+    "2db4d1506ab83b4df3a9cda1663887fee087b2e7bc2cb46e5d7fab19a8408059",
+    "BOF22"
+  ],
+  [
+    "08cc9cf06ff373b7f7b8f6b38deb10c2d4362889afa3bebdfe4d4bc7d4bc4e55",
+    "BOF23"
+  ],
+  [
+    "4651a1fcd07cd739ef5afb5ca4b1ba04b611fc85ac119e3f7f2ba5455731d37e",
+    "BOF24"
+  ],
+  [
+    "ea756a551e6fea31e77553a68953e3d5b8ef48f4ac14c007eec841efd831d335",
+    "BOF25"
+  ]
+]);
 const STUDIES = {
+  'AIVENTURE-COMMERCIAL-75-2027-01': { allowed: ALLOWED_COMMERCIAL_75, max: 225, engines: ['chatgpt','ai_mode'], engineMax: 75, strict: true },
   'ECBTAX-GEO-2026-12': { allowed: ALLOWED_ECBTAX, max: 320 },     // 29 q x 5 runs x 2 modes = 290 + margin
   'AIVENTURE-GEO-2026-12': { allowed: ALLOWED_AIVENTURE, max: 700 }, // t0 + t1 = 326 calls; 700 leaves room for three more rounds of 120 (t2, t3, t4)
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
@@ -209,7 +512,7 @@ async function runChatGPT(env, question, web) {
     if (item.type === 'message') for (const c of item.content || []) {
       if (c.type === 'output_text') {
         texts.push(c.text || '');
-        for (const a of c.annotations || []) if (a.type === 'url_citation') cites.push({ url: a.url, title: a.title || '' });
+        for (const a of c.annotations || []) if (a.type === 'url_citation') cites.push({ url: a.url, title: a.title || '', answer_start: Number.isInteger(a.start_index) ? a.start_index : null, answer_end: Number.isInteger(a.end_index) ? a.end_index : null, answer_part: texts.length - 1 });
       }
     }
   }
@@ -403,6 +706,7 @@ export async function onRequestPost({ request, env }) {
   const qid = S.allowed.get(qhash);
   if (!qid) return json({ error: 'question not in the frozen list', sha256: qhash }, 403);
   if (!env.AUDITDB) return json({ error: 'AUDITDB not bound; refusing to run without an evidence log' }, 503);
+  if (S.strict && (mode !== 'B' || !(run >= 1 && run <= (serp ? 1 : 3)))) return json({ error: 'outside frozen commercial-75 protocol' }, 400);
   if ((await used(env, STUDY, engine)) >= capOf(S, engine)) return json({ error: 'study cap reached', study: STUDY, engine, max_calls: capOf(S, engine) }, 429);
 
   if (S.daily) {
@@ -432,6 +736,11 @@ export async function onRequestPost({ request, env }) {
     if (stop) return json({ error: stop, study: STUDY, engine }, 429);
   }
 
+  if (S.strict) {
+    await env.AUDITDB.prepare("CREATE TABLE IF NOT EXISTS commercial75_claims (study TEXT, engine TEXT, question_id TEXT, run INTEGER, claimed TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(study,engine,question_id,run))").run();
+    const claim = await env.AUDITDB.prepare("INSERT OR IGNORE INTO commercial75_claims (study,engine,question_id,run) VALUES (?,?,?,?)").bind(STUDY,engine,qid,run).run();
+    if (!claim.meta?.changes) return json({ error: 'already reserved; do not silently repeat billable call', question_id: qid, run }, 409);
+  }
   const web = mode === 'B';
   const t0 = Date.now();
   let out;
