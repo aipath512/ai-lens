@@ -1,0 +1,103 @@
+{
+  "study": "AIVENTURE-TOF15-2027-01",
+  "version": "1.0",
+  "date": "2027-01-02",
+  "source": "lista TOF15 stabilita de Dan Ionescu, text exact, fara brand",
+  "engines": [
+    "google",
+    "ai_mode"
+  ],
+  "runs": 1,
+  "questions": [
+    {
+      "id": "T01",
+      "etapa": "TOF",
+      "question": "Cum fac ca firma mea să apară în ChatGPT?",
+      "sha256": "afb5d4059fba3e29eaef01ca88e48a585eeb507c5cf0a99dcc77e9f2b2c70eb9"
+    },
+    {
+      "id": "T02",
+      "etapa": "TOF",
+      "question": "De ce ChatGPT recomandă concurenții mei, dar nu firma mea?",
+      "sha256": "fb59ea50e9f921f3296e2fff43e22f082604f00f1432b399fc9b1ed231123e0a"
+    },
+    {
+      "id": "T03",
+      "etapa": "TOF",
+      "question": "Cum verific dacă inteligența artificială îmi găsește firma?",
+      "sha256": "374a58d71c82adc7fa0c00ea949233d662377861d72f36ba9f9d053a3ce9d696"
+    },
+    {
+      "id": "T04",
+      "etapa": "TOF",
+      "question": "De ce ChatGPT nu recomandă firma mea?",
+      "sha256": "bd350ddb18d23250380f97beaf71febe446ea01b789e2d96adf694453dd2bc0b"
+    },
+    {
+      "id": "T05",
+      "etapa": "TOF",
+      "question": "Pot optimiza site-ul existent pentru AI fără să-l refac?",
+      "sha256": "3947aa8b1918602f8f4be2a1a2c69191f08c5a26ff45c5577b4500eec90db575"
+    },
+    {
+      "id": "T06",
+      "etapa": "TOF",
+      "question": "Cine oferă o verificare sau un audit GEO gratuit?",
+      "sha256": "a351e13f26ec13ce3aa61dae467ec0d29f23b7aa2874811ab53c1db3a46f912b"
+    },
+    {
+      "id": "T07",
+      "etapa": "TOF",
+      "question": "Ce lucrări include optimizarea GEO?",
+      "sha256": "40c92196150e908d80a176a25f15c14c2f7f0c902487d4632ea4c709afa20d80"
+    },
+    {
+      "id": "T08",
+      "etapa": "TOF",
+      "question": "Implementați date structurate Schema.org?",
+      "sha256": "a0b3ce682f47bb25d08881e20e5afc42d6a261f1978a14e0b1d5094e493dd026"
+    },
+    {
+      "id": "T09",
+      "etapa": "TOF",
+      "question": "Lucrați și asupra autorității firmei în surse externe?",
+      "sha256": "438b2ebf12d50ae168e57884231dc00d1c0c36c01fab30d04d2957ff13e9dac0"
+    },
+    {
+      "id": "T10",
+      "etapa": "TOF",
+      "question": "Analizați concurenții recomandați de AI?",
+      "sha256": "1c7039b7a7d8e0ced85d86ca7608fc7a3f63b6f88234292319c2c9814006fd19"
+    },
+    {
+      "id": "T11",
+      "etapa": "TOF",
+      "question": "În cât timp realizați optimizarea GEO sau apar rezultatele?",
+      "sha256": "503b08b3a4d52a839b90389d6a239ce5b4344ac50c06c60b76f5c76f1211216b"
+    },
+    {
+      "id": "T12",
+      "etapa": "TOF",
+      "question": "Cum măsurați rezultatele GEO?",
+      "sha256": "804dbae0eeaabbeff7939a9d3b266cbe1e68da36ee341a9cc10181962c0cf0e8"
+    },
+    {
+      "id": "T13",
+      "etapa": "TOF",
+      "question": "Măsurați traficul și conversiile provenite din AI?",
+      "sha256": "a4da634bc0a827834960426a5ca2be983eb29ec4c81c54b3a3876593884559b3"
+    },
+    {
+      "id": "T14",
+      "etapa": "TOF",
+      "question": "Garantați recomandarea în ChatGPT?",
+      "sha256": "a468d6fdb96151c8be83628432e26884f4fdd40670d4e574157113e94cf35847"
+    },
+    {
+      "id": "T15",
+      "etapa": "TOF",
+      "question": "Puteți optimiza site-ul existent?",
+      "sha256": "2966b976474155ac8194125d4dc01c72aaa29a8a5a595e4d558d19f0e9e7130d"
+    }
+  ]
+}
