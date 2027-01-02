@@ -1,5 +1,5 @@
 /**
- * AI LENS™ — /api/geo-probe · v1.13.0 · 2027-01-02
+ * AI LENS™ — /api/geo-probe · v1.13.1 · 2027-01-02
  * Runner for the GEO Methodology, Stage 2, step 2.5 (BEFORE / AFTER measurement).
  * Studies: ECBTAX-GEO-2026-12 (ecbtax.com, default) · AIVENTURE-GEO-2026-12 (aiventure.ro, added v1.1).
  * Each study has its own frozen questions and its own cap; nothing is shared between studies.
@@ -36,10 +36,11 @@
  * v1.10.0 — study AIVENTURE-PATRON-2026-12: 15 unbranded buyer questions (TOF/MOF/BOF/budget), ChatGPT only, mode B, 3 runs, at most 48 calls.
  * v1.11.0 — the same 15 AIVENTURE-PATRON questions on google (AI Overview + classic results) and ai_mode, at most 18 calls per engine.
  * v1.13.0 — study AIVENTURE-TOF15-2027-01: 15 TOF questions chosen by Dan Ionescu, google + ai_mode only, at most 48 calls per engine.
+ * v1.13.1 — TOF15: one ChatGPT web-search baseline, 15 calls maximum, with unique reservations.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.13.0';
+const VERSION = '1.13.1';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -476,7 +477,7 @@ const STUDIES = {
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'SERVICE-AUTO-BUC-2026-12': { allowed: ALLOWED_SERVICE_AUTO, max: 18, engines: ['chatgpt'], perStage: { S01: 3, S02: 3, S03: 3, S04: 3, S05: 3 } }, // 15 calls + margin for errors
   'AIVENTURE-PATRON-2026-12': { allowed: ALLOWED_PATRON, max: 48, engines: ['chatgpt', 'google', 'ai_mode'], engineMax: 18, perStage: Object.fromEntries([...ALLOWED_PATRON.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
-  'AIVENTURE-TOF15-2027-01': { allowed: ALLOWED_TOF15, max: 0, engines: ['google', 'ai_mode'], engineMax: 48, perStage: Object.fromEntries([...ALLOWED_TOF15.values()].map((id) => [id, 3])) }, // 3 rounds of 15 + margin
+  'AIVENTURE-TOF15-2027-01': { allowed: ALLOWED_TOF15, max: 15, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 48, perStage: Object.fromEntries([...ALLOWED_TOF15.values()].map((id) => [id, 3])) }, // 3 rounds of 15 + margin
   'AIVENTURE-GOOGLE-2026-12': { allowed: ALLOWED_AIVENTURE, max: 0, engines: SERP_ENGINES },
   'AIVENTURE-ROBOT-GOOGLE': { allowed: ALLOWED_ROBOT, max: 3000, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 3000, daily: true }
 };
@@ -717,6 +718,8 @@ export async function onRequestPost({ request, env }) {
   if (!S) return json({ error: 'unknown study', studies: Object.keys(STUDIES) }, 400);
   if (!enginesOf(S).includes(engine)) return json({ error: 'unknown engine for this study', engines: enginesOf(S) }, 400);
   const serp = SERP_ENGINES.includes(engine);
+  const tofChatGPT = STUDY === 'AIVENTURE-TOF15-2027-01' && engine === 'chatgpt';
+  if (tofChatGPT && (mode !== 'B' || run !== 1)) return json({ error: 'TOF15 ChatGPT baseline: mode B, run 1 only' }, 400);
   if (!mode) return json({ error: "mode must be 'A' or 'B'" }, 400);
   if (engine === 'perplexity' && mode === 'A') return json({ error: 'perplexity always searches the web: use mode B' }, 400);
   if (serp && mode !== 'B') return json({ error: 'this engine always searches the web: use mode B' }, 400);
@@ -756,7 +759,7 @@ export async function onRequestPost({ request, env }) {
     if (stop) return json({ error: stop, study: STUDY, engine }, 429);
   }
 
-  if (S.strict) {
+  if (S.strict || tofChatGPT) {
     await env.AUDITDB.prepare("CREATE TABLE IF NOT EXISTS commercial75_claims (study TEXT, engine TEXT, question_id TEXT, run INTEGER, claimed TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(study,engine,question_id,run))").run();
     const claim = await env.AUDITDB.prepare("INSERT OR IGNORE INTO commercial75_claims (study,engine,question_id,run) VALUES (?,?,?,?)").bind(STUDY,engine,qid,run).run();
     if (!claim.meta?.changes) return json({ error: 'already reserved; do not silently repeat billable call', question_id: qid, run }, 409);
