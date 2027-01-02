@@ -38,10 +38,11 @@
  * v1.13.0 — study AIVENTURE-TOF15-2027-01: 15 TOF questions chosen by Dan Ionescu, google + ai_mode only, at most 48 calls per engine.
  * v1.13.4 — TOF15: three ChatGPT web-search rounds, 45 calls maximum, with unique reservations.
  * v1.13.4 — TOF15 T01 web-only reset: three capped independent calls; completed web search required.
+ * v1.14.0 — study MACO-MOTORS-2027-01: 15 unbranded TOF/MOF/BOF questions chosen by Dan Ionescu, ChatGPT only, mode B, 3 runs, at most 48 calls.
  * GET → version, studies, calls used per engine.
  */
 
-const VERSION = '1.13.4';
+const VERSION = '1.14.0';
 const DEFAULT_STUDY = 'ECBTAX-GEO-2026-12';
 const TIMEOUT_MS = 120000;
 const LOCATION = { type: 'approximate', country: 'RO', city: 'Bucharest' };
@@ -125,6 +126,24 @@ const ALLOWED_SERVICE_AUTO = new Map([
   ['7a4ba1293963dbe7998b95303f123662f4c1eb9292a29b8af580fad0d7f7815c', 'S03'],
   ['4e845db5483992ebbb17d8a9715c64b2c0fdca571139c7fd5c73f9744cab75d6', 'S04'],
   ['24c12349254c0c982b6fdf0384b746066b9c70f5e920e36d81dd48b7c5da013f', 'S05'],
+]);
+// MACO-MOTORS: geo-studies/maco-motors-2027-01/intrebari_v1.0_2027-01-02.json
+const ALLOWED_MACO = new Map([
+  ['14905e49efd28074667333bfbe0340c8c107e7040a3e9d801ceff1cb1df6f41b', 'T01'],
+  ['35259b28ed1899e6570386ee4deaa98785771f337cf6e3a550a3d37272feaf66', 'T02'],
+  ['ae8d3c9b7553b1658c5912056d1d8f2bbb7961c9a478070771ae3282ccb43b9d', 'T03'],
+  ['3064fb3b6cb061c8472984529576e82c08f59ce770b3deb69bc8bd648df2b401', 'T04'],
+  ['cc4f197c0df845f215660372a0a05ba692de66e2e02aa54c6f3b0df607ba58ac', 'T05'],
+  ['91c1386c962633f3795d181fc192f06a1d29c9e14c564999fef193cb56b0bd77', 'M01'],
+  ['eea63e5b289121730ccc3f7c030005112a85b8e2ea36947c175c62c3388a4ca1', 'M02'],
+  ['6cc939c48601af7419ce989121798eb193ef2a7e8cd7eaa5b8a16eac32607dab', 'M03'],
+  ['dd552ddf0777d21fe933bbc08a4819ed05375bec5a4c14c14cec66691c68b2bf', 'M04'],
+  ['935193d4ea265de4870c0516a10a82b4ec00096bd4bf1d381adbd892900f1a8c', 'M05'],
+  ['a650548ff91e4ad418ceeb5c49bc7c8567d84a5ce44ff824cd6f5efda5a093c3', 'B01'],
+  ['dcfc673cfc2b57ff007cbfcc11fad2a18552ac0a79dd709d455231c1fa2bf811', 'B02'],
+  ['27aa817a209c6c1f417472d40bca090bd89ac1fbc1a60d2e790d275ed39ed610', 'B03'],
+  ['b981bb9484b7ac513a99283a049dedb9aa1b8d4a4621a1a320352032a82d3dcc', 'B04'],
+  ['fcd663848621865131e73e2f45c5f8743c95a28270bd53395fe691e1e73c559d', 'B05'],
 ]);
 // AIVENTURE-PATRON: geo-studies/aiventure-patron-2026-12/intrebari_v1.0_2026-12-30.json
 const ALLOWED_PATRON = new Map([
@@ -477,6 +496,7 @@ const STUDIES = {
   'AIVENTURE-A15-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => id === 'A15' || id === 'K16')), max: 60, engineMax: 60, perStage: { A15: 10, K16: 3 } }, // 39 calls per engine + margin for errors
   'AIVENTURE-AMPRENTA-2026-12': { allowed: new Map([...ALLOWED_AIVENTURE].filter(([, id]) => ['A09', 'A10', 'A14'].includes(id))), max: 75, engineMax: 75, perStage: { A09: 10, A10: 10, A14: 10 } }, // 60 calls + margin for errors
   'SERVICE-AUTO-BUC-2026-12': { allowed: ALLOWED_SERVICE_AUTO, max: 18, engines: ['chatgpt'], perStage: { S01: 3, S02: 3, S03: 3, S04: 3, S05: 3 } }, // 15 calls + margin for errors
+  'MACO-MOTORS-2027-01': { allowed: ALLOWED_MACO, max: 48, engines: ['chatgpt'], perStage: Object.fromEntries([...ALLOWED_MACO.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
   'AIVENTURE-PATRON-2026-12': { allowed: ALLOWED_PATRON, max: 48, engines: ['chatgpt', 'google', 'ai_mode'], engineMax: 18, perStage: Object.fromEntries([...ALLOWED_PATRON.values()].map((id) => [id, 3])) }, // 45 calls + margin for errors
   'AIVENTURE-TOF15-2027-01': { allowed: ALLOWED_TOF15, max: 45, engines: ['google', 'ai_mode', 'chatgpt'], engineMax: 48, perStage: Object.fromEntries([...ALLOWED_TOF15.values()].map((id) => [id, 3])) }, // 3 rounds of 15 + margin
   'AIVENTURE-TOF15-WEB-T01-2027-01': { allowed: new Map([...ALLOWED_TOF15].filter(([,id]) => id === 'T01')), max: 3, engines: ['chatgpt'], strict: true, forceWeb: true },

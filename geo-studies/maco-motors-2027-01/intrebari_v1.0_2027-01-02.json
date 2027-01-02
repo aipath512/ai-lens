@@ -1,0 +1,85 @@
+{
+  "study": "MACO-MOTORS-2027-01",
+  "version": "1.0",
+  "date": "2027-01-02",
+  "phase": "BEFORE",
+  "author": "Dan Ionescu",
+  "rules": "15 întrebări fără numele firmei (5 TOF, 5 MOF, 5 BOF). ChatGPT (API, căutare web disponibilă, locație București), 3 rulări. Textul nu se modifică după prima măsurare.",
+  "questions": [
+    {
+      "id": "T01",
+      "text": "Ce service-uri auto multimarcă există în Sectorul 1 București?",
+      "sha256": "14905e49efd28074667333bfbe0340c8c107e7040a3e9d801ceff1cb1df6f41b"
+    },
+    {
+      "id": "T02",
+      "text": "Care sunt service-urile Bosch din București?",
+      "sha256": "35259b28ed1899e6570386ee4deaa98785771f337cf6e3a550a3d37272feaf66"
+    },
+    {
+      "id": "T03",
+      "text": "Unde pot face o diagnoză auto în Sectorul 1?",
+      "sha256": "ae8d3c9b7553b1658c5912056d1d8f2bbb7961c9a478070771ae3282ccb43b9d"
+    },
+    {
+      "id": "T04",
+      "text": "Ce service-uri repară BMW și Mercedes în Sectorul 1?",
+      "sha256": "3064fb3b6cb061c8472984529576e82c08f59ce770b3deb69bc8bd648df2b401"
+    },
+    {
+      "id": "T05",
+      "text": "Unde pot repara cutia de viteze în București?",
+      "sha256": "cc4f197c0df845f215660372a0a05ba692de66e2e02aa54c6f3b0df607ba58ac"
+    },
+    {
+      "id": "M01",
+      "text": "Care sunt cele mai bune service-uri auto multimarcă din Sectorul 1?",
+      "sha256": "91c1386c962633f3795d181fc192f06a1d29c9e14c564999fef193cb56b0bd77"
+    },
+    {
+      "id": "M02",
+      "text": "Ce service auto Bosch îmi recomanzi în București?",
+      "sha256": "eea63e5b289121730ccc3f7c030005112a85b8e2ea36947c175c62c3388a4ca1"
+    },
+    {
+      "id": "M03",
+      "text": "Ce service auto oferă garanție la piese și manoperă în Sectorul 1?",
+      "sha256": "6cc939c48601af7419ce989121798eb193ef2a7e8cd7eaa5b8a16eac32607dab"
+    },
+    {
+      "id": "M04",
+      "text": "Ce service auto are cele mai bune recenzii în Sectorul 1?",
+      "sha256": "dd552ddf0777d21fe933bbc08a4819ed05375bec5a4c14c14cec66691c68b2bf"
+    },
+    {
+      "id": "M05",
+      "text": "Ce service auto îmi recomanzi pentru întreținerea unei flote?",
+      "sha256": "935193d4ea265de4870c0516a10a82b4ec00096bd4bf1d381adbd892900f1a8c"
+    },
+    {
+      "id": "B01",
+      "text": "Unde pot face o revizie auto cu 800 lei în Sectorul 1?",
+      "sha256": "a650548ff91e4ad418ceeb5c49bc7c8567d84a5ce44ff824cd6f5efda5a093c3"
+    },
+    {
+      "id": "B02",
+      "text": "Unde pot face o diagnoză auto cu 300 lei în București?",
+      "sha256": "dcfc673cfc2b57ff007cbfcc11fad2a18552ac0a79dd709d455231c1fa2bf811"
+    },
+    {
+      "id": "B03",
+      "text": "Unde pot schimba distribuția unui VW Golf cu 2.500 lei?",
+      "sha256": "27aa817a209c6c1f417472d40bca090bd89ac1fbc1a60d2e790d275ed39ed610"
+    },
+    {
+      "id": "B04",
+      "text": "Ce service auto din Sectorul 1 oferă programare online și deviz înaintea reparației?",
+      "sha256": "b981bb9484b7ac513a99283a049dedb9aa1b8d4a4621a1a320352032a82d3dcc"
+    },
+    {
+      "id": "B05",
+      "text": "Ce service auto îmi recomanzi pentru întreținerea unui BMW după expirarea garanției?",
+      "sha256": "fcd663848621865131e73e2f45c5f8743c95a28270bd53395fe691e1e73c559d"
+    }
+  ]
+}
